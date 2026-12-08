@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>海沟 3800 · 铁肺盲航</title>
+<style>
+  :root {
+    --iron-void: #060505;
+    --iron-panel: #120f0e;
+    --iron-raised: #1c1715;
+    --iron-inset: #090808;
+    --rust-dim: #332924;
+    --rust-hi: #4f3e34;
+    --text-main: #e2dbd3;
+    --text-muted: #988b80;
+    --text-dim: #5d524a;
+    --amber: #e2913b;
+    --amber-dim: #6e451b;
+    --phosphor: #58d699;
+    --phosphor-dim: #1d5d3f;
+    --danger: #e0463d;
+    --danger-dim: #6f201c;
+    --cyan: #67b6ca;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    background: #030303;
+    color: var(--text-main);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.42;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input { font-family: inherit; color: inherit; }
+  input { user-select: text; }
+
+  .iron-shell {
+    height: 100dvh;
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(ellipse 95% 32% at 50% 0%, rgba(125, 58, 22, 0.16), transparent 72%),
+      linear-gradient(180deg, #100d0c 0%, #151110 55%, #090707 100%);
+    border-left: 1px solid #261f1c;
+    border-right: 1px solid #261f1c;
+    position: relative;
+    overflow: hidden;
+  }
+  .iron-shell.shake { animation: hullShake 0.36s linear; }
+
+  /* 1. Top Strip: Clock + Hull Telemetry + Menu */
+  .top-bar {
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 9px;
+    background: linear-gradient(180deg, #1c1715 0%, #100d0c 100%);
+    border-bottom: 1px solid var(--rust-dim);
+    z-index: 20;
+  }
+  .top-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .top-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+  .clock-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 29px;
+    padding: 0 7px;
+    border-radius: 4px;
+    background: #060505;
+    border: 1px solid #382d27;
+    box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.9);
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .clock-val { font-size: 14.5px; font-weight: 700; color: var(--amber); letter-spacing: 0.7px; }
+  .clock-val.crit { color: var(--danger); animation: pulseOp 0.8s infinite; }
+  .clock-hold {
+    display: none;
+    font-size: 9px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: rgba(226, 145, 59, 0.18);
+    border: 1px solid var(--amber-dim);
+    color: var(--amber);
+  }
+  .clock-box.paused .clock-hold { display: inline-block; }
+
+  .fuel-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 7px;
+    border-radius: 4px;
+    background: #0a0808;
+    border: 1px solid #2b231e;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    max-width: 155px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .fuel-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-dim); flex-shrink: 0; }
+  .fuel-dot.live { background: var(--phosphor); box-shadow: 0 0 6px var(--phosphor); }
+
+  .mini-btn {
+    height: 28px;
+    padding: 0 7px;
+    border-radius: 4px;
+    background: #1a1513;
+    border: 1px solid #382e28;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-family: var(--mono);
+    cursor: pointer;
+  }
+  .mini-btn.active { border-color: var(--amber-dim); color: var(--amber); }
+
+  /* 2. Global Hull Status Strip (always visible across stations) */
+  .status-strip {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    padding: 5px 9px;
+    background: #0c0a09;
+    border-bottom: 1px solid #241d19;
+  }
+  .st-cell {
+    background: #080707;
+    border: 1px solid #2a221d;
+    border-radius: 4px;
+    padding: 2px 6px 3px;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .st-lbl { font-size: 9px; color: var(--text-dim); display: flex; justify-content: space-between; }
+  .st-val { font-size: 12.5px; font-weight: 700; color: var(--text-main); }
+  .st-cell.warn { border-color: var(--amber-dim); background: rgba(226, 145, 59, 0.08); }
+  .st-cell.warn .st-val { color: var(--amber); }
+  .st-cell.crit { border-color: var(--danger-dim); background: rgba(224, 70, 61, 0.14); }
+  .st-cell.crit .st-val { color: var(--danger); }
+
+  /* 3. Main Cramped Station Stage (ONLY ONE STATION VISIBLE AT A TIME!) */
+  .station-stage {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .turn-veil {
+    position: absolute;
+    inset: 0;
+    background: #050404;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s;
+  }
+  .turn-veil.show { opacity: 1; }
+
+  .station-view {
+    flex: 1;
+    min-height: 0;
+    display: none;
+    flex-direction: column;
+    padding: 8px 10px;
+    gap: 8px;
+    overflow-y: auto;
+  }
+  .station-view.active { display: flex; }
+
+  /* --- STATION 1: HELM (驾驶舵台) --- */
+  .helm-dash {
+    flex: 1;
+    min-height: 155px;
+    background: #090707;
+    border: 2px solid #302621;
+    border-radius: 6px;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.92);
+    padding: 8px;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+  .compass-wrap {
+    height: 100%;
+    min-height: 130px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  #compassCanvas { width: 100%; height: 136px; display: block; }
+
+  .helm-readouts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: var(--mono);
+  }
+  .coord-drum {
+    background: #050404;
+    border: 1px solid #362c26;
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .drum-lbl { font-size: 9px; color: var(--text-dim); letter-spacing: 0.6px; }
+  .drum-val { font-size: 16px; font-weight: 800; color: var(--amber); letter-spacing: 1px; margin-top: 1px; }
+
+  .prox-bank {
+    background: #050404;
+    border: 1px solid #342923;
+    border-radius: 4px;
+    padding: 6px 7px;
+  }
+  .prox-leds {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-top: 4px;
+  }
+  .pled-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 9px;
+    color: var(--text-muted);
+  }
+  .pled {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #1f1a18;
+    border: 1px solid #3a302b;
+  }
+  .pled.near { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .pled.danger { background: var(--danger); box-shadow: 0 0 12px var(--danger); animation: pulseOp 0.35s infinite; }
+
+  .throttle-box {
+    background: #14100e;
+    border: 1px solid #342923;
+    border-radius: 6px;
+    padding: 7px 8px;
+  }
+  .sec-lbl {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }
+  .gear-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .gear-btn {
+    height: 44px;
+    border-radius: 5px;
+    border: 1px solid #3d312a;
+    border-bottom: 3px solid #1d1714;
+    background: linear-gradient(180deg, #251e1a 0%, #161210 100%);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .gear-btn .g-sub { font-size: 8.5px; font-weight: 400; opacity: 0.75; }
+  .gear-btn.active {
+    border-color: var(--amber);
+    background: linear-gradient(180deg, #523114 0%, #2f1b0a 100%);
+    color: #ffe8cc;
+    box-shadow: 0 0 10px rgba(226, 145, 59, 0.28);
+  }
+  .gear-btn.stop.active {
+    border-color: var(--phosphor);
+    background: linear-gradient(180deg, #1b4734 0%, #102b1f 100%);
+    color: #e4fff2;
+  }
+  .gear-btn.full.active {
+    border-color: var(--danger);
+    background: linear-gradient(180deg, #5c1e1a 0%, #34100e 100%);
+    color: #ffe0de;
+  }
+
+  .rudder-row {
+    display: grid;
+    grid-template-columns: 1fr 0.85fr 1fr;
+    gap: 6px;
+  }
+  .steel-btn {
+    height: 46px;
+    border-radius: 5px;
+    border: 1px solid #44362e;
+    border-bottom: 3px solid #201915;
+    background: linear-gradient(180deg, #2c231e 0%, #191411 100%);
+    color: var(--text-main);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .steel-btn .sub { font-size: 8.5px; font-weight: 400; color: var(--text-muted); }
+  .steel-btn:active { transform: translateY(2px); border-bottom-width: 1px; }
+  .steel-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  /* --- STATION 2: REAR CAMERA & UNMARKED CHART (船尾相机 & 纸图) --- */
+  .sub-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .sub-tab {
+    height: 30px;
+    border-radius: 4px;
+    border: 1px solid #352b25;
+    background: #130f0e;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sub-tab.active {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: rgba(226, 145, 59, 0.08);
+  }
+
+  .crt-box {
+    flex: 1;
+    min-height: 175px;
+    background: #050404;
+    border: 2px solid #322822;
+    border-radius: 6px;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.95);
+    position: relative;
+    overflow: hidden;
+  }
+  .crt-box canvas { width: 100%; height: 100%; display: none; }
+  .crt-box canvas.active { display: block; }
+  .crt-stamp {
+    position: absolute;
+    top: 6px; left: 7px;
+    font-family: var(--mono); font-size: 9.5px; color: var(--amber);
+    background: rgba(8, 6, 5, 0.8); padding: 2px 6px; border-radius: 3px;
+    border: 1px solid rgba(226, 145, 59, 0.3); pointer-events: none;
+  }
+  .shutter-veil {
+    position: absolute; inset: 0;
+    background: #060505;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    font-family: var(--mono); font-size: 11px; color: var(--phosphor); letter-spacing: 1px;
+    opacity: 0; pointer-events: none; transition: opacity 0.12s;
+  }
+  .shutter-veil.active { opacity: 1; }
+  .dev-bar { width: 140px; height: 5px; background: #1c1816; border-radius: 2px; overflow: hidden; }
+  .dev-fill { height: 100%; width: 0%; background: var(--phosphor); transition: width 0.1s linear; }
+
+  .cam-actions {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .shutter-btn {
+    height: 48px;
+    border-radius: 5px;
+    border: 1px solid #2b7a53;
+    border-bottom: 3px solid #133b27;
+    background: linear-gradient(180deg, #1d5d3f 0%, #123b28 100%);
+    color: #e6fff2;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(88, 214, 153, 0.22);
+  }
+  .shutter-btn:active { transform: translateY(2px); border-bottom-width: 1px; }
+  .shutter-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* --- STATION 3: ENGINEERING BULKHEAD (舱壁机电箱) --- */
+  .eng-status-card {
+    background: #0a0808;
+    border: 1px solid #352a24;
+    border-radius: 5px;
+    padding: 8px 9px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .eng-status-card.danger { border-color: var(--danger); color: #ffb9b5; background: rgba(224, 70, 61, 0.08); }
+
+  .breaker-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .toggle-sw {
+    height: 52px;
+    border-radius: 5px;
+    border: 1px solid #3c312a;
+    border-bottom: 3px solid #1c1613;
+    background: linear-gradient(180deg, #241d19 0%, #15110f 100%);
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    text-align: left;
+  }
+  .toggle-sw .sw-title { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--text-main); }
+  .toggle-sw .sw-sub { font-size: 9.5px; color: var(--text-muted); margin-top: 1px; }
+  .sw-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 3px;
+    background: #0c0a09;
+    border: 1px solid #352b25;
+    color: var(--text-dim);
+  }
+  .toggle-sw.on { border-color: var(--amber-dim); }
+  .toggle-sw.on .sw-pill { background: rgba(226, 145, 59, 0.18); border-color: var(--amber); color: var(--amber); }
+
+  .eng-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .ascent-lock {
+    height: 50px;
+    border-radius: 6px;
+    border: 1px solid #3b302a;
+    background: #14100f;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    cursor: not-allowed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .ascent-lock.unlocked {
+    border-color: var(--phosphor);
+    background: linear-gradient(180deg, #1d6242 0%, #103b27 100%);
+    color: #ebfff4;
+    cursor: pointer;
+    box-shadow: 0 0 16px rgba(88, 214, 153, 0.35);
+    animation: pulseOp 1.3s infinite;
+  }
+
+  /* 4. Persistent Proactive Muse Radio Bar + Expandable Drawer */
+  .radio-bar {
+    flex-shrink: 0;
+    background: #14100e;
+    border-top: 2px solid #382c25;
+    padding: 6px 9px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    z-index: 22;
+  }
+  .radio-bar.incoming {
+    border-top-color: var(--amber);
+    background: linear-gradient(90deg, rgba(226, 145, 59, 0.14), #14100e 65%);
+  }
+  .radio-led {
+    width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+    background: var(--phosphor); box-shadow: 0 0 7px var(--phosphor);
+  }
+  .radio-bar.incoming .radio-led { background: var(--amber); box-shadow: 0 0 10px var(--amber); animation: pulseOp 0.6s infinite; }
+  .radio-preview {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .radio-who { font-family: var(--mono); font-size: 9.5px; color: var(--amber); }
+  .radio-snippet {
+    font-size: 12px;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .radio-open-btn {
+    flex-shrink: 0;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: #231b17;
+    border: 1px solid #4a3a31;
+    color: var(--amber);
+  }
+
+  /* Expandable Radio Drawer (overlays middle cleanly when talking to Muse) */
+  .radio-drawer {
+    position: absolute;
+    left: 0; right: 0;
+    bottom: 54px;
+    height: 62%;
+    background: #0c0a09;
+    border-top: 2px solid var(--amber);
+    box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.88);
+    display: none;
+    flex-direction: column;
+    z-index: 30;
+  }
+  .radio-drawer.open { display: flex; }
+
+  .rd-head {
+    height: 32px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    background: #171210;
+    border-bottom: 1px solid #2f2520;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--amber);
+  }
+  .rd-close {
+    background: #261e1a;
+    border: 1px solid #473830;
+    color: var(--text-main);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .comms-log {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .msg { display: flex; flex-direction: column; max-width: 92%; animation: fadeIn 0.15s ease-out; }
+  .msg.nav { align-self: flex-start; }
+  .msg.player { align-self: flex-end; align-items: flex-end; }
+  .msg.sys { align-self: stretch; max-width: 100%; }
+  .msg-meta { font-family: var(--mono); font-size: 9px; color: var(--text-dim); margin-bottom: 2px; display: flex; gap: 6px; }
+  .msg-bubble { padding: 6px 9px; border-radius: 5px; font-size: 12.5px; line-height: 1.46; word-break: break-word; user-select: text; }
+  .msg.nav .msg-bubble { background: #191412; border: 1px solid #352a24; border-left: 2.5px solid var(--amber); color: #efe7df; }
+  .msg.player .msg-bubble { background: #1d2528; border: 1px solid #35454b; color: #e8f3f6; }
+  .msg.sys .msg-bubble { background: rgba(24, 19, 17, 0.8); border: 1px dashed #3d312a; color: #d6ae7e; font-family: var(--mono); font-size: 10.5px; padding: 4px 7px; }
+  .msg.sys.good .msg-bubble { color: var(--phosphor); border-color: var(--phosphor-dim); }
+  .msg.sys.bad .msg-bubble { color: #f5948f; border-color: var(--danger-dim); }
+
+  .quick-bar {
+    flex-shrink: 0; display: flex; gap: 5px; padding: 4px 9px 2px;
+    overflow-x: auto; scrollbar-width: none; background: #100d0c; border-top: 1px solid #241d19;
+  }
+  .quick-bar.hidden { display: none; }
+  .q-chip {
+    flex-shrink: 0; padding: 3px 8px; border-radius: 12px;
+    background: #1c1614; border: 1px solid #3a2f28; color: #cfc2b7; font-size: 10.5px; cursor: pointer; white-space: nowrap;
+  }
+
+  .input-dock {
+    flex-shrink: 0; display: flex; align-items: center; gap: 6px;
+    padding: 6px 9px 8px; background: #120f0e; border-top: 1px solid #2d241f;
+  }
+  .mic-btn {
+    width: 38px; height: 36px; flex-shrink: 0; border-radius: 5px;
+    border: 1px solid #44362e; background: #1d1714; color: var(--amber); font-size: 15px; cursor: pointer;
+  }
+  .mic-btn.listening { background: #4a1815; border-color: var(--danger); color: #fff; animation: pulseOp 0.8s infinite; }
+  .ask-input {
+    flex: 1; min-width: 0; height: 36px; padding: 0 9px; border-radius: 5px;
+    border: 1px solid #352b25; background: #070606; color: var(--text-main); font-size: 13px; outline: none;
+  }
+  .send-btn {
+    height: 36px; padding: 0 12px; flex-shrink: 0; border-radius: 5px;
+    border: 1px solid var(--amber-dim); background: linear-gradient(180deg, #643c17 0%, #3d240d 100%);
+    color: #fff0de; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* 5. Bottom 3-Station Riveted Switcher */
+  .station-nav {
+    height: calc(54px + env(safe-area-inset-bottom, 0px));
+    padding: 5px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: linear-gradient(180deg, #161210 0%, #0b0909 100%);
+    border-top: 1px solid #2f2520;
+    z-index: 32;
+  }
+  .st-tab {
+    border-radius: 5px;
+    border: 1px solid #332924;
+    background: #120f0e;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .st-tab .st-s { font-size: 8.5px; font-weight: 400; color: var(--text-dim); }
+  .st-tab.active {
+    border-color: var(--amber);
+    background: linear-gradient(180deg, #2d2017 0%, #1b130e 100%);
+    color: #ffe8cc;
+  }
+  .st-tab.active .st-s { color: var(--amber); }
+  .tab-alert-dot {
+    display: none;
+    position: absolute;
+    top: 4px; right: 6px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--danger); box-shadow: 0 0 8px var(--danger);
+    animation: pulseOp 0.6s infinite;
+  }
+  .st-tab.alert .tab-alert-dot { display: block; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: absolute; inset: 0; background: rgba(5, 4, 4, 0.92); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%; max-height: 90dvh; overflow-y: auto; background: #13100f;
+    border: 1px solid #47382f; border-radius: 7px; padding: 15px 14px;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.9);
+  }
+  .modal-kicker { font-family: var(--mono); font-size: 10px; color: var(--amber); letter-spacing: 1px; }
+  .modal-h1 { font-size: 18px; font-weight: 800; margin: 4px 0 6px; }
+  .modal-desc { font-size: 12px; color: var(--text-muted); line-height: 1.55; margin-bottom: 11px; }
+  .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 11px; }
+  .diff-card { padding: 9px; border-radius: 5px; border: 1px solid #302722; background: #0a0909; cursor: pointer; text-align: left; }
+  .diff-card.selected { border-color: var(--phosphor); background: rgba(88, 214, 153, 0.08); }
+  .diff-card.hardcore.selected { border-color: var(--amber); background: rgba(226, 145, 59, 0.1); }
+  .diff-name { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+  .diff-sub { font-size: 10.5px; color: var(--text-muted); line-height: 1.4; }
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  .stat-box { background: #090808; border: 1px solid #2a221d; border-radius: 4px; padding: 5px; text-align: center; font-family: var(--mono); }
+  .stat-box .sv { font-size: 14px; font-weight: 700; }
+  .stat-box .sk { font-size: 9px; color: var(--text-dim); margin-top: 1px; }
+  .primary-btn {
+    width: 100%; height: 41px; border-radius: 5px; border: 1px solid var(--amber-dim);
+    background: linear-gradient(180deg, #744419 0%, #4a2a0e 100%); color: #fff2e3;
+    font-size: 13.5px; font-weight: 700; letter-spacing: 0.6px; cursor: pointer;
+  }
+  .report-badge { display: inline-block; font-family: var(--mono); font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; }
+  .report-badge.win { background: rgba(88, 214, 153, 0.16); color: var(--phosphor); border: 1px solid var(--phosphor-dim); }
+  .report-badge.loss { background: rgba(224, 70, 61, 0.16); color: var(--danger); border: 1px solid var(--danger-dim); }
+  .report-section { background: #0a0908; border: 1px solid #2b221d; border-radius: 5px; padding: 8px; margin-bottom: 7px; font-size: 12px; line-height: 1.48; }
+  .report-section h4 { font-family: var(--mono); font-size: 10px; color: var(--amber); margin-bottom: 3px; }
+
+  .toast {
+    position: absolute; top: 48px; left: 50%; transform: translateX(-50%) translateY(-6px);
+    background: rgba(22, 17, 15, 0.96); border: 1px solid #594437; color: var(--text-main);
+    font-size: 11.5px; padding: 5px 11px; border-radius: 5px; z-index: 60;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; max-width: 90%; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.warn { border-color: var(--amber); color: #ffd9a8; }
+
+  @keyframes pulseOp { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes hullShake {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-5px, 2px); }
+    45% { transform: translate(5px, -2px); }
+    70% { transform: translate(-3px, -1px); }
+    100% { transform: translate(0, 0); }
+  }
+</style>
+</head>
+<body>
+<div class="iron-shell" id="ironShell">
+
+  <!-- 1. Top Bar -->
+  <header class="top-bar">
+    <div class="top-left">
+      <div class="clock-box" id="clockBox">
+        <span class="clock-val" id="clockVal">07:00</span>
+        <span class="clock-hold">挂起</span>
+      </div>
+      <div class="fuel-chip" id="fuelChip">
+        <span class="fuel-dot" id="fuelDot"></span>
+        <span id="fuelLabel">离线演示</span>
+      </div>
+    </div>
+    <div class="top-right">
+      <button class="mini-btn active" id="btnAudio" type="button">声效</button>
+      <button class="mini-btn" id="btnMenu" type="button">简报</button>
+    </div>
+  </header>
+
+  <!-- 2. Global Hull Status Strip -->
+  <section class="status-strip">
+    <div class="st-cell" id="cellHull"><div class="st-lbl"><span>HULL</span><span>%</span></div><div class="st-val" id="valHull">100</div></div>
+    <div class="st-cell" id="cellO2"><div class="st-lbl"><span>O₂</span><span>%</span></div><div class="st-val" id="valO2">99</div></div>
+    <div class="st-cell" id="cellFlood"><div class="st-lbl"><span>FLOOD</span><span>%</span></div><div class="st-val" id="valFlood">0</div></div>
+    <div class="st-cell" id="cellGear"><div class="st-lbl"><span>ENGINE</span><span>档</span></div><div class="st-val" id="valGear">停机</div></div>
+  </section>
+
+  <!-- 3. Cramped 3-Station Stage (Only ONE visible at a time!) -->
+  <main class="station-stage">
+    <div class="turn-veil" id="turnVeil">舱内转身中…</div>
+
+    <!-- STATION 1: HELM (驾驶舵台) -->
+    <section class="station-view active" id="viewHelm">
+      <div class="helm-dash">
+        <div class="compass-wrap">
+          <canvas id="compassCanvas"></canvas>
+        </div>
+        <div class="helm-readouts">
+          <div class="coord-drum">
+            <div class="drum-lbl">BLIND COORDS (X, Y)</div>
+            <div class="drum-val" id="drumCoord">50 · 50</div>
+          </div>
+          <div class="prox-bank">
+            <div class="drum-lbl">PROX SONAR (左/前/右)</div>
+            <div class="prox-leds">
+              <div class="pled-item"><span class="pled" id="pledL"></span><span>左</span></div>
+              <div class="pled-item"><span class="pled" id="pledF"></span><span>前</span></div>
+              <div class="pled-item"><span class="pled" id="pledR"></span><span>右</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="throttle-box">
+        <div class="sec-lbl"><span>推进器档位杆（挂档后持续惯性滑行）</span><span id="noiseTag">噪音：静默</span></div>
+        <div class="gear-row">
+          <button class="gear-btn" data-gear="-1" type="button"><span>倒车</span><span class="g-sub">REV</span></button>
+          <button class="gear-btn stop active" data-gear="0" type="button"><span>停机</span><span class="g-sub">静默</span></button>
+          <button class="gear-btn" data-gear="1" type="button"><span>慢速</span><span class="g-sub">LOW</span></button>
+          <button class="gear-btn full" data-gear="2" type="button"><span>全速</span><span class="g-sub">高噪!</span></button>
+        </div>
+      </div>
+
+      <div class="rudder-row">
+        <button class="steel-btn" id="btnLeft" type="button"><span>⟲ 左舵</span><span class="sub">-15°</span></button>
+        <button class="steel-btn" id="btnPing" type="button"><span>📡 声呐</span><span class="sub" id="pingSub">PING</span></button>
+        <button class="steel-btn" id="btnRight" type="button"><span>⟳ 右舵</span><span class="sub">+15°</span></button>
+      </div>
+    </section>
+
+    <!-- STATION 2: REAR CAMERA & UNMARKED PAPER CHART (船尾相机 & 无标纸图) -->
+    <section class="station-view" id="viewCam">
+      <div class="sub-tabs">
+        <button class="sub-tab active" data-camtab="photo" type="button">外景相机显影</button>
+        <button class="sub-tab" data-camtab="map" type="button">无标等高线纸图</button>
+      </div>
+      <div class="crt-box">
+        <canvas id="photoCanvas" class="active"></canvas>
+        <canvas id="mapCanvas"></canvas>
+        <div class="crt-stamp" id="crtStamp">REAR CAM · STANDBY</div>
+        <div class="shutter-veil" id="shutterVeil">
+          <span>EXPOSING · 机械快门显影中…</span>
+          <div class="dev-bar"><div class="dev-fill" id="devFill"></div></div>
+        </div>
+      </div>
+      <div class="cam-actions">
+        <button class="shutter-btn" id="btnShutter" type="button">📷 按下快门 · 拍摄外景</button>
+        <button class="steel-btn" id="btnLocate" type="button"><span>核对位置</span><span class="sub" id="locSub">纸图无标</span></button>
+      </div>
+    </section>
+
+    <!-- STATION 3: ENGINEERING BULKHEAD (舱壁机电箱) -->
+    <section class="station-view" id="viewEng">
+      <div class="eng-status-card" id="engDiag">舱壁机电系统：各回路运行正常。若发生管爆/起火/短路，请通过水声电台向母船询问本艇排障顺序！</div>
+      <div class="breaker-grid">
+        <button class="toggle-sw on" id="swPower" type="button">
+          <div><div class="sw-title">主推进供电</div><div class="sw-sub">BUS-A 24V</div></div>
+          <span class="sw-pill">ON</span>
+        </button>
+        <button class="toggle-sw" id="swPump" type="button">
+          <div><div class="sw-title">底舱抽水泵</div><div class="sw-sub">BILGE PUMP</div></div>
+          <span class="sw-pill">OFF</span>
+        </button>
+        <button class="toggle-sw" id="swVent" type="button">
+          <div><div class="sw-title">高压泄压阀</div><div class="sw-sub">RELIEF VALVE</div></div>
+          <span class="sw-pill">SHUT</span>
+        </button>
+        <button class="toggle-sw" id="swAuxO2" type="button">
+          <div><div class="sw-title">备用制氧罐</div><div class="sw-sub">AUX O₂</div></div>
+          <span class="sw-pill">OFF</span>
+        </button>
+      </div>
+      <div class="eng-tools">
+        <button class="steel-btn" id="btnExtinguish" type="button"><span>🧯 喷射灭火</span><span class="sub">需先断电/泄压</span></button>
+        <button class="steel-btn" id="btnPatch" type="button"><span>🔧 拧紧堵漏阀</span><span class="sub">止住底舱渗水</span></button>
+      </div>
+      <button class="ascent-lock" id="btnAscent" type="button">🔒 紧急上浮压载锁（待母船 AI 解锁）</button>
+    </section>
+  </main>
+
+  <!-- 4. Persistent Proactive Muse Radio Bar -->
+  <div class="radio-bar" id="radioBar">
+    <span class="radio-led"></span>
+    <div class="radio-preview">
+      <span class="radio-who" id="radioWho">母船水声电台 · 待机</span>
+      <span class="radio-snippet" id="radioSnippet">点击展开水声电台与 Muse 母船领航员通话…</span>
+    </div>
+    <span class="radio-open-btn" id="radioOpenLbl">电台 ▲</span>
+  </div>
+
+  <!-- Expandable Radio Drawer -->
+  <div class="radio-drawer" id="radioDrawer">
+    <div class="rd-head">
+      <span id="rdTitle">水声电台 · 母船控制室</span>
+      <button class="rd-close" id="btnCloseRadio" type="button">收起 ▼</button>
+    </div>
+    <div class="comms-log" id="commsLog"></div>
+    <div class="quick-bar hidden" id="quickBar"></div>
+    <form class="input-dock" id="askForm" autocomplete="off">
+      <button class="mic-btn" id="btnMic" type="button" title="语音呼叫母船">🎤</button>
+      <input class="ask-input" id="askInput" type="text" placeholder="汇报照片/问下一坐标/问排障步骤…" />
+      <button class="send-btn" id="btnSend" type="submit">呼叫</button>
+    </form>
+  </div>
+
+  <!-- 5. Bottom 3-Station Riveted Switcher -->
+  <nav class="station-nav">
+    <button class="st-tab active" data-station="helm" type="button">
+      <span class="tab-alert-dot"></span>
+      <span>驾驶舵台</span><span class="st-s">HELM</span>
+    </button>
+    <button class="st-tab" data-station="cam" type="button">
+      <span class="tab-alert-dot"></span>
+      <span>船尾相机</span><span class="st-s">CAM / MAP</span>
+    </button>
+    <button class="st-tab" data-station="eng" type="button">
+      <span class="tab-alert-dot"></span>
+      <span>舱壁机电</span><span class="st-s">ENG</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Start Briefing Modal -->
+  <div class="modal-backdrop open" id="startModal">
+    <div class="modal-card">
+      <div class="modal-kicker">IRON LUNG × MUSE AI · 3-STATION BLIND HELM</div>
+      <div class="modal-h1">海沟 3800 · 铁肺盲航</div>
+      <div class="modal-desc">
+        你被焊死在无窗铁壳潜艇内，纸质海图上<strong>没有任何目标标记</strong>——所有阶段坐标、照片判读、多步排障顺序与上浮解锁密码都掌握在电台另一头的 <strong>Muse 母船控制室</strong> 手里。<br><br>
+        在<strong>驾驶舵台（惯性推杆）</strong>、<strong>船尾相机（2秒显影）</strong>、<strong>舱壁机电箱</strong>三个割裂工位间来回切换；当空旷水域近距声呐突然狂响时，立刻<strong>停机静默</strong>——黑暗里有东西听得见你的引擎。
+      </div>
+      <div class="diff-grid">
+        <button class="diff-card selected" id="diffSimple" type="button">
+          <div class="diff-name">简单 · 辅助校准</div>
+          <div class="diff-sub">纸图允许 4 次短暂定位闪烁，仪表超标标黄，提供电台快捷问句。</div>
+        </button>
+        <button class="diff-card hardcore" id="diffHardcore" type="button">
+          <div class="diff-name">硬核 · 纯正铁肺</div>
+          <div class="diff-sub">纸图零定位、零提示灯、零快捷问句！实体更敏锐，且含未标明塌方。</div>
+        </button>
+      </div>
+      <div class="stat-row">
+        <div class="stat-box"><div class="sv" id="stTotal">0</div><div class="sk">下潜次数</div></div>
+        <div class="stat-box"><div class="sv" id="stWins">0%</div><div class="sk">生还率</div></div>
+        <div class="stat-box"><div class="sv" id="stBest">--:--</div><div class="sk">硬核最快</div></div>
+      </div>
+      <button class="primary-btn" id="btnStartDive" type="button">焊封舱盖 · 接入母船下潜</button>
+    </div>
+  </div>
+
+  <!-- End Debrief Modal -->
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal-card">
+      <div class="modal-kicker">ABYSSAL EXPEDITION RECORD</div>
+      <div class="modal-h1" id="repTitle">任务结束</div>
+      <div class="report-badge" id="repBadge">评级</div>
+      <div class="report-section" id="repSummary"></div>
+      <div class="report-section" id="repStats"></div>
+      <div class="report-section" id="repNotes"></div>
+      <button class="primary-btn" id="btnRestart" type="button">返回简报 · 下潜新海沟</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+
+  /* ================= 1. PRNG & MATH ================= */
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function pick(rng, arr) { return arr[Math.floor(rng() * arr.length)]; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function normAngle(d) { return ((d % 360) + 360) % 360; }
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function bearingTo(x1, y1, x2, y2) {
+    return Math.round(normAngle(Math.atan2(x2 - x1, -(y2 - y1)) * 180 / Math.PI));
+  }
+  function angleDiff(a, b) { return ((b - a + 540) % 360) - 180; }
+
+  let toastTimer = null;
+  function toast(msg, kind = '') {
+    const el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (kind ? ' ' + kind : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+  }
+
+  /* ================= 2. IRON LUNG WEB AUDIO ================= */
+  const SFX = {
+    ctx: null, enabled: true, droneGain: null, engGain: null, started: false,
+
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      if (!this.started && this.ctx) { this.started = true; this.startDrone(); }
+      return this.ctx;
+    },
+
+    startDrone() {
+      const ctx = this.ctx; if (!ctx) return;
+      const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.value = 39;
+      lp.type = 'lowpass'; lp.frequency.value = 96;
+      g.gain.value = 0.035;
+      o.connect(lp).connect(g).connect(ctx.destination);
+      o.start();
+      this.droneGain = g;
+
+      // Engine hum oscillator controlled by throttle gear
+      const eo = ctx.createOscillator(), elp = ctx.createBiquadFilter(), eg = ctx.createGain();
+      eo.type = 'triangle'; eo.frequency.value = 64;
+      elp.type = 'lowpass'; elp.frequency.value = 160;
+      eg.gain.value = 0;
+      eo.connect(elp).connect(eg).connect(ctx.destination);
+      eo.start();
+      this.engOsc = eo;
+      this.engGain = eg;
+    },
+
+    setEngineGear(gear, powerOn) {
+      if (!this.engGain || !this.ctx || !this.enabled) return;
+      const abs = powerOn ? Math.abs(gear) : 0;
+      const freq = abs === 2 ? 96 : (abs === 1 ? 66 : 48);
+      const vol = abs === 2 ? 0.075 : (abs === 1 ? 0.038 : 0);
+      this.engOsc.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.12);
+      this.engGain.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.12);
+    },
+
+    setEnabled(on) {
+      this.enabled = on;
+      if (this.droneGain && this.ctx) this.droneGain.gain.setTargetAtTime(on ? 0.035 : 0, this.ctx.currentTime, 0.08);
+      if (this.engGain && this.ctx && !on) this.engGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+    },
+
+    duck(on) {
+      if (!this.droneGain || !this.ctx || !this.enabled) return;
+      this.droneGain.gain.setTargetAtTime(on ? 0.008 : 0.035, this.ctx.currentTime, 0.06);
+    },
+
+    footstep() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime;
+      for (let i = 0; i < 2; i++) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'square'; o.frequency.setValueAtTime(110 - i * 18, t + i * 0.13);
+        o.frequency.exponentialRampToValueAtTime(38, t + i * 0.13 + 0.06);
+        g.gain.setValueAtTime(0.06, t + i * 0.13);
+        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.13 + 0.07);
+        o.connect(g).connect(ctx.destination);
+        o.start(t + i * 0.13); o.stop(t + i * 0.13 + 0.08);
+      }
+    },
+
+    rudder() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(155, t); o.frequency.exponentialRampToValueAtTime(75, t + 0.09);
+      g.gain.setValueAtTime(0.075, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.11);
+    },
+
+    clunk() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'square'; o.frequency.setValueAtTime(210, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.06);
+      g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.075);
+    },
+
+    crash() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.5), ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.14));
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 480;
+      const g = ctx.createGain(); g.gain.value = 0.25;
+      src.connect(lp).connect(g).connect(ctx.destination); src.start(t);
+    },
+
+    stalkerThud() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(62, t); o.frequency.exponentialRampToValueAtTime(26, t + 0.65);
+      g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.72);
+    },
+
+    shutterWhine() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t); o.frequency.linearRampToValueAtTime(340, t + 1.7);
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 600;
+      g.gain.setValueAtTime(0.035, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.85);
+      o.connect(bp).connect(g).connect(ctx.destination); o.start(t); o.stop(t + 1.9);
+      this.clunk();
+    },
+
+    proxBeep(urgent = false) {
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = urgent ? 1380 : 900;
+      g.gain.setValueAtTime(urgent ? 0.065 : 0.038, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.09);
+    },
+
+    sonarPing() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime;
+      const p = (at, gv, f) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.001, at); g.gain.linearRampToValueAtTime(gv, at + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0008, at + 0.85);
+        o.connect(g).connect(ctx.destination); o.start(at); o.stop(at + 0.88);
+      };
+      p(t, 0.085, 1440); p(t + 0.55, 0.03, 1410);
+    },
+
+    radioChime() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(860, t); o.frequency.setValueAtTime(1120, t + 0.08);
+      g.gain.setValueAtTime(0.055, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.2);
+    }
+  };
+
+  /* ================= 3. PROCEDURAL TRENCH MAP & STALKER ENGINE ================= */
+  const MAP_W = 100, MAP_H = 100;
+
+  function buildTrench(rng, difficulty) {
+    const grid = new Uint8Array(MAP_W * MAP_H).fill(1);
+    const carveCircle = (cx, cy, r) => {
+      const r2 = r * r;
+      for (let y = Math.max(3, Math.floor(cy - r)); y <= Math.min(MAP_H - 4, Math.ceil(cy + r)); y++) {
+        for (let x = Math.max(3, Math.floor(cx - r)); x <= Math.min(MAP_W - 4, Math.ceil(cx + r)); x++) {
+          if ((x - cx) ** 2 + (y - cy) ** 2 <= r2) grid[y * MAP_W + x] = 0;
+        }
+      }
+    };
+    const carveTunnel = (x1, y1, x2, y2, r) => {
+      const steps = Math.ceil(Math.hypot(x2 - x1, y2 - y1) * 1.6);
+      const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const wob = Math.sin(t * Math.PI * 2.5) * 3.0;
+        const nx = x1 + (x2 - x1) * t + (-(y2 - y1) / len) * wob * 0.45;
+        const ny = y1 + (y2 - y1) * t + ((x2 - x1) / len) * wob * 0.45;
+        carveCircle(nx, ny, r + (rng() - 0.5) * 1.0);
+      }
+    };
+
+    const layouts = [
+      [{ x: 18, y: 82 }, { x: 22, y: 46 }, { x: 52, y: 22 }, { x: 82, y: 36 }, { x: 76, y: 78 }, { x: 50, y: 58 }],
+      [{ x: 82, y: 82 }, { x: 52, y: 76 }, { x: 20, y: 60 }, { x: 24, y: 22 }, { x: 66, y: 22 }, { x: 80, y: 48 }],
+      [{ x: 50, y: 84 }, { x: 20, y: 64 }, { x: 26, y: 24 }, { x: 74, y: 24 }, { x: 78, y: 64 }, { x: 50, y: 48 }],
+      [{ x: 18, y: 20 }, { x: 22, y: 58 }, { x: 50, y: 82 }, { x: 82, y: 68 }, { x: 78, y: 24 }, { x: 52, y: 44 }]
+    ];
+    const nodes = pick(rng, layouts).map((n, i) => ({
+      x: clamp(Math.round(n.x + (i === 0 ? 0 : (rng() - 0.5) * 7)), 14, 86),
+      y: clamp(Math.round(n.y + (i === 0 ? 0 : (rng() - 0.5) * 7)), 14, 86)
+    }));
+
+    const rad = difficulty === 'hardcore' ? 5.3 : 6.2;
+    for (let i = 0; i < nodes.length - 1; i++) carveTunnel(nodes[i].x, nodes[i].y, nodes[i + 1].x, nodes[i + 1].y, rad);
+    carveTunnel(nodes[1].x, nodes[1].y, nodes[5].x, nodes[5].y, rad - 0.5);
+    carveTunnel(nodes[3].x, nodes[3].y, nodes[5].x, nodes[5].y, rad - 0.5);
+    nodes.forEach((n, i) => carveCircle(n.x, n.y, i === 0 ? 8.2 : 7.8));
+
+    const oldMapGrid = new Uint8Array(grid);
+    let rockslide = null;
+    if (difficulty === 'hardcore' && rng() < 0.7) {
+      rockslide = { x: Math.round((nodes[1].x + nodes[5].x) * 0.5), y: Math.round((nodes[1].y + nodes[5].y) * 0.5), r: 4.5 };
+      for (let y = rockslide.y - 5; y <= rockslide.y + 5; y++) {
+        for (let x = rockslide.x - 5; x <= rockslide.x + 5; x++) {
+          if (x > 2 && x < MAP_W - 2 && y > 2 && y < MAP_H - 2 && (x - rockslide.x) ** 2 + (y - rockslide.y) ** 2 <= rockslide.r ** 2) {
+            grid[y * MAP_W + x] = 1;
+          }
+        }
+      }
+    }
+    return { grid, oldMapGrid, nodes, rockslide };
+  }
+
+  function isWall(grid, x, y) {
+    const ix = Math.round(x), iy = Math.round(y);
+    if (ix < 1 || ix >= MAP_W - 1 || iy < 1 || iy >= MAP_H - 1) return true;
+    return grid[iy * MAP_W + ix] === 1;
+  }
+
+  function raycastWall(grid, x, y, deg, maxDist = 26) {
+    const rad = deg * Math.PI / 180, dx = Math.sin(rad), dy = -Math.cos(rad);
+    for (let d = 0.6; d <= maxDist; d += 0.45) {
+      if (isWall(grid, x + dx * d, y + dy * d)) return d;
+    }
+    return maxDist;
+  }
+
+  /* ================= 4. GAME STATE & PROCEDURAL MISSIONS ================= */
+  const NAVIGATORS = [
+    { name: '周工', role: '母船值班领航官', hiddenAgenda: false, style: '沉稳务实，真心想把你活着带回海面，报航向和排障步骤清晰果断。' },
+    { name: '陈总监', role: '海沟项目主管', hiddenAgenda: true, style: '语气冷峻克制，对这片海沟里曾失事的旧艇和深渊未知生物有所隐瞒，会催你拍清目标才肯解锁上浮。' },
+    { name: '沈博士', role: '深渊观测首席', hiddenAgenda: true, style: '痴迷深海异常现象，听到你遭遇未知实体时既紧张又兴奋，甚至想让你冒险拍张近照。' },
+    { name: '陆调度', role: '应急通讯官', hiddenAgenda: false, style: '略微紧张但极度负责，会反复叮嘱你遇异动立刻停机静默。' }
+  ];
+
+  const REPAIR_PROTOCOLS = [
+    {
+      id: 'cut_vent_ext',
+      fireDesc: '【配电盒高压打火起烟】',
+      ruleText: '先将【主推进供电】切到 OFF，再打开【高压泄压阀(OPEN)】，最后按【喷射灭火】！带电直接灭火或开抽水泵会二次闪爆！'
+    },
+    {
+      id: 'cut_ext_vent',
+      fireDesc: '【逆变器过热冒黑烟】',
+      ruleText: '先将【主推进供电】切到 OFF，直接按【喷射灭火】，确认无明火后再开【高压泄压阀】排烟！'
+    }
+  ];
+
+  let state = null;
+  let simTimer = null;
+  let museSessionStarted = false;
+  let selectedDifficulty = 'simple';
+  let activeStation = 'helm';
+  let activeCamTab = 'photo';
+
+  const StatsStore = {
+    KEY: 'hadal_iron_v3_stats',
+    load() {
+      let raw = null;
+      try {
+        raw = (window.MusePluginHost && window.MusePluginHost.storage)
+          ? window.MusePluginHost.storage.get(this.KEY)
+          : localStorage.getItem(this.KEY);
+      } catch (_) {}
+      if (raw) { try { return JSON.parse(raw); } catch (_) {} }
+      return { total: 0, wins: 0, bestHardcoreSec: null };
+    },
+    save(s) {
+      const str = JSON.stringify(s);
+      try {
+        if (window.MusePluginHost && window.MusePluginHost.storage) window.MusePluginHost.storage.set(this.KEY, str);
+        else localStorage.setItem(this.KEY, str);
+      } catch (_) {}
+    }
+  };
+
+  function generateDive(difficulty) {
+    const seed = (Date.now() ^ Math.floor(Math.random() * 0xFFFFFF)) >>> 0;
+    const rng = mulberry32(seed);
+    const trench = buildTrench(rng, difficulty);
+    const nav = pick(rng, NAVIGATORS);
+    const repairProto = pick(rng, REPAIR_PROTOCOLS);
+
+    const s0 = trench.nodes[0], s1 = trench.nodes[1];
+    const startHdg = Math.round(bearingTo(s0.x, s0.y, s1.x, s1.y) / 15) * 15;
+
+    // 2 staged secret targets — NOT marked on the player's paper map! Only Mother-Ship AI knows them!
+    const poiLabels = pick(rng, [
+      ['失事潜艇“海燕-03”主残骸', '深渊未知巨型骨骼/声源点'],
+      ['断裂的跨洋深海光缆节点', '被不明力量撕裂的中继舱'],
+      ['海底热液区黑匣子残片', '异常低频脉冲源头']
+    ]);
+    const pois = [
+      { id: 'TARGET-1', label: poiLabels[0], type: 'wreck', x: trench.nodes[2].x, y: trench.nodes[2].y, revealed: true, photographed: false },
+      { id: 'TARGET-2', label: poiLabels[1], type: 'anomaly', x: trench.nodes[4].x, y: trench.nodes[4].y, revealed: false, photographed: false }
+    ];
+    const exitNode = { id: 'EXIT', label: '应急撤离对接区', x: trench.nodes[3].x, y: trench.nodes[3].y, revealed: false };
+
+    // Stalking deep-sea unknown entity patrolling the trench!
+    const stalker = {
+      x: trench.nodes[5].x,
+      y: trench.nodes[5].y,
+      patrolIdx: 2,
+      alertness: 0, // 0..100, raised by full throttle / sonar / shutter
+      cooldown: 0,
+      warnedOnce: false
+    };
+
+    return {
+      seed, difficulty,
+      hullCode: `IL-${Math.floor(rng() * 80) + 12}`,
+      depth: 3780 + Math.floor(rng() * 210),
+      timeLeft: 420, elapsed: 0, ended: false,
+      transmitting: false, shutterBusy: false,
+      navigator: nav, repairProto,
+      trench, pois, exitNode, stalker,
+      // Kinematics
+      x: s0.x, y: s0.y, hdg: normAngle(startHdg),
+      gear: 0, // -1, 0, 1, 2
+      hull: 100, o2: 99, flood: 0,
+      // Engineering switches
+      swPower: true, swPump: false, swVent: false, swAuxO2: false,
+      leaking: false, cabinFire: false,
+      ascentUnlocked: false,
+      // Sensors
+      proxL: 25, proxF: 25, proxR: 25,
+      pingCooldown: 0,
+      locateLeft: difficulty === 'simple' ? 4 : 0,
+      locateFlashSec: 0,
+      // Camera
+      photoCount: 0, lastPhoto: null,
+      // Events
+      fireEventFired: false,
+      collisions: 0, stalkerHits: 0,
+      timeline: [],
+      musePrimed: false,
+      radioOpen: false,
+      unreadRadio: false
+    };
+  }
+
+  /* ================= 5. REAL-TIME MOMENTUM, STALKER & PROXIMITY LOOP ================= */
+  let beepAccum = 0;
+
+  function computeProximity() {
+    const st = state; if (!st) return;
+    let pL = raycastWall(st.trench.grid, st.x, st.y, normAngle(st.hdg - 42), 24);
+    let pF = raycastWall(st.trench.grid, st.x, st.y, st.hdg, 24);
+    let pR = raycastWall(st.trench.grid, st.x, st.y, normAngle(st.hdg + 42), 24);
+
+    // Stalker ALSO trips proximity sensors (terror in open water!)
+    const sd = Math.hypot(st.stalker.x - st.x, st.stalker.y - st.y);
+    if (sd < 20) {
+      const rel = angleDiff(st.hdg, bearingTo(st.x, st.y, st.stalker.x, st.stalker.y));
+      if (rel < -20 && rel > -120) pL = Math.min(pL, sd);
+      else if (rel > 20 && rel < 120) pR = Math.min(pR, sd);
+      else if (Math.abs(rel) <= 35) pF = Math.min(pF, sd);
+      else { pL = Math.min(pL, sd + 2); pR = Math.min(pR, sd + 2); }
+    }
+    st.proxL = pL; st.proxF = pF; st.proxR = pR;
+  }
+
+  function triggerShake() {
+    const sh = $('ironShell');
+    sh.classList.remove('shake');
+    void sh.offsetWidth;
+    sh.classList.add('shake');
+  }
+
+  function stepSimulation(dt) {
+    const st = state;
+    if (!st || st.ended) return;
+
+    // Pause clock & movement while transmitting to Muse AI so network latency never kills player
+    if (st.transmitting) return;
+
+    st.timeLeft = Math.max(0, st.timeLeft - dt);
+    st.elapsed += dt;
+
+    // 1. Continuous Momentum Movement when throttle engaged & main power ON
+    const effGear = st.swPower ? st.gear : 0;
+    SFX.setEngineGear(effGear, st.swPower);
+    if (effGear !== 0) {
+      const speed = effGear === 2 ? 3.2 : (effGear === 1 ? 1.55 : -1.25); // units/sec
+      const rad = st.hdg * Math.PI / 180;
+      const nx = st.x + Math.sin(rad) * speed * dt;
+      const ny = st.y - Math.cos(rad) * speed * dt;
+      if (isWall(st.trench.grid, nx, ny)) {
+        st.gear = 0; // Hard collision stops momentum
+        st.collisions++;
+        const dmg = st.difficulty === 'hardcore' ? 14 : 9;
+        st.hull = Math.max(0, st.hull - dmg);
+        SFX.crash();
+        triggerShake();
+        if (!st.leaking) {
+          st.leaking = true;
+          addSysLog(`撞击海沟岩壁！船体 -${dmg}%，底舱接缝渗水（请切【舱壁机电】开泵堵漏）`, 'bad');
+          st.timeline.push(`${fmtTime(st.timeLeft)} 撞击岩壁并引发渗水`);
+        } else {
+          addSysLog(`再次撞击岩壁！船体 -${dmg}%（剩余 ${Math.round(st.hull)}%）`, 'bad');
+        }
+      } else {
+        st.x = clamp(nx, 3, MAP_W - 4);
+        st.y = clamp(ny, 3, MAP_H - 4);
+      }
+    }
+
+    // 2. Stalking Abyssal Entity AI (attracted by noise, retreats when silent!)
+    const sk = st.stalker;
+    if (sk.cooldown > 0) sk.cooldown = Math.max(0, sk.cooldown - dt);
+    const noiseLevel = (effGear === 2 ? 26 : (effGear === 1 ? 6 : -14)) + (st.swPump ? 5 : 0);
+    const sensMult = st.difficulty === 'hardcore' ? 1.35 : 0.9;
+    sk.alertness = clamp(sk.alertness + noiseLevel * sensMult * dt * 0.4, 0, 100);
+
+    const distToSub = Math.hypot(st.x - sk.x, st.y - sk.y);
+    let tx, ty, skSpeed;
+    if (sk.alertness >= 22 && sk.cooldown <= 0) {
+      // Hunt toward player!
+      tx = st.x; ty = st.y;
+      skSpeed = (st.difficulty === 'hardcore' ? 2.1 : 1.55) * (0.6 + sk.alertness / 150);
+    } else {
+      // Patrol trench nodes
+      const pn = st.trench.nodes[sk.patrolIdx % st.trench.nodes.length];
+      tx = pn.x; ty = pn.y;
+      skSpeed = 1.1;
+      if (Math.hypot(tx - sk.x, ty - sk.y) < 4) sk.patrolIdx = (sk.patrolIdx + 1) % st.trench.nodes.length;
+    }
+    const dMove = Math.hypot(tx - sk.x, ty - sk.y) || 1;
+    sk.x = clamp(sk.x + ((tx - sk.x) / dMove) * skSpeed * dt, 4, MAP_W - 5);
+    sk.y = clamp(sk.y + ((ty - sk.y) / dMove) * skSpeed * dt, 4, MAP_H - 5);
+
+    // Stalker close-range terror & hull ram
+    if (distToSub < 15 && !sk.warnedOnce) {
+      sk.warnedOnce = true;
+      SFX.stalkerThud();
+      triggerShake();
+      addSysLog('异常声学警报：周围明明不是岩壁，近距声呐却捕捉到巨型移动轮廓！建议立刻【停机静默】！', 'bad');
+      st.timeline.push(`${fmtTime(st.timeLeft)} 遭遇游荡深海未知实体`);
+      triggerProactiveMuse('stalker_near');
+    } else if (distToSub < 14 && Math.random() < 0.06 * dt * 4) {
+      SFX.stalkerThud();
+    }
+
+    if (distToSub <= 5.2 && sk.cooldown <= 0) {
+      if (effGear === 0 && !st.swPump) {
+        // Silent drift — it brushes past without ramming!
+        SFX.stalkerThud();
+        sk.alertness = 0;
+        sk.cooldown = 18;
+        addSysLog('铁壳外传来沉重的水流擦掠声……因为你保持了停机静默，那个东西滑开了。', 'good');
+      } else {
+        // Noise provoked a ram!
+        sk.cooldown = 22;
+        sk.alertness = 10;
+        st.stalkerHits++;
+        st.hull = Math.max(0, st.hull - 22);
+        st.leaking = true;
+        SFX.crash();
+        triggerShake();
+        addSysLog('剧烈撞击！外部未知巨物被你的引擎噪音激怒，狠狠撞击了耐压壳体（船体 -22% 且渗水）！', 'bad');
+        st.timeline.push(`${fmtTime(st.timeLeft)} 引擎噪音引来未知实体撞击`);
+      }
+    }
+
+    // 3. Atmosphere, Flooding, Fire & Cooldowns
+    const o2Burn = (0.16 + (st.swPump ? 0.05 : 0) + (st.cabinFire ? 0.42 : 0) - (st.swAuxO2 ? 0.14 : 0)) * dt;
+    st.o2 = clamp(st.o2 - o2Burn, 0, 100);
+    if (st.leaking) {
+      st.flood = clamp(st.flood + (st.swPump ? 0.2 : 1.15) * dt, 0, 100);
+    } else if (st.swPump && st.flood > 0) {
+      st.flood = Math.max(0, st.flood - 1.9 * dt);
+    }
+    if (st.cabinFire) st.hull = Math.max(0, st.hull - 0.35 * dt);
+
+    if (st.pingCooldown > 0) st.pingCooldown = Math.max(0, st.pingCooldown - dt);
+    if (st.locateFlashSec > 0) st.locateFlashSec = Math.max(0, st.locateFlashSec - dt);
+
+    // 4. Mid-Dive Multi-Step Cabin Fire Crisis (~4:10 left or after 1st photo)
+    if (!st.fireEventFired && (st.timeLeft <= 250 || st.pois[0].photographed)) {
+      st.fireEventFired = true;
+      st.cabinFire = true;
+      SFX.crash();
+      triggerShake();
+      addSysLog(`紧急故障：舱壁${st.repairProto.fireDesc}！请立刻呼叫母船确认本艇排障顺序，再切【舱壁机电】操作！`, 'bad');
+      st.timeline.push(`${fmtTime(st.timeLeft)} 爆发${st.repairProto.fireDesc}`);
+      triggerProactiveMuse('cabin_fire');
+    }
+
+    // 5. Proximity Sensors & Audible Warning Beep
+    computeProximity();
+    const minP = Math.min(st.proxL, st.proxF, st.proxR);
+    beepAccum += dt;
+    const beepInterval = minP < 3.8 ? 0.55 : (minP < 7.2 ? 1.35 : 99);
+    if (beepAccum >= beepInterval) {
+      beepAccum = 0;
+      SFX.proxBeep(minP < 3.8);
+    }
+
+    checkEndConditions();
+    renderAll();
+  }
+
+  function checkEndConditions() {
+    const st = state; if (!st || st.ended) return;
+    if (st.hull <= 0) finishDive(false, '耐压铁壳破损解体，潜艇在 3800m 深渊瞬间内爆失联。');
+    else if (st.o2 <= 0) finishDive(false, '舱内氧气耗尽，驾驶员失去意识。');
+    else if (st.flood >= 100) finishDive(false, '底舱积水漫过配电箱导致全艇失电沉没。');
+    else if (st.timeLeft <= 0) finishDive(false, '7 分钟黄金窗口耗尽，水声信道永久中断。');
+  }
+
+  /* ================= 6. HELM COMPASS, REAR CAMERA & UNMARKED CHART ================= */
+  function renderCompass() {
+    const c = $('compassCanvas');
+    if (!c || !state || activeStation !== 'helm') return;
+    const rect = c.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = Math.floor(rect.width * dpr); c.height = Math.floor(rect.height * dpr);
+    const ctx = c.getContext('2d');
+    ctx.save(); ctx.scale(dpr, dpr);
+    const W = rect.width, H = rect.height, cx = W / 2, cy = H / 2, r = Math.min(W, H) * 0.42;
+
+    ctx.fillStyle = '#070606'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#473931'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+    // Degree ticks
+    for (let deg = 0; deg < 360; deg += 15) {
+      const a = (deg - 90) * Math.PI / 180;
+      const inner = deg % 45 === 0 ? r - 8 : r - 4;
+      ctx.strokeStyle = deg % 90 === 0 ? '#d89b56' : '#4a3d35';
+      ctx.lineWidth = deg % 90 === 0 ? 1.6 : 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
+      ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      ctx.stroke();
+    }
+    ctx.font = 'bold 10px monospace'; ctx.fillStyle = '#e2913b'; ctx.textAlign = 'center';
+    ctx.fillText('N', cx, cy - r + 17);
+    ctx.fillStyle = '#7c6e64';
+    ctx.fillText('S', cx, cy + r - 10);
+    ctx.fillText('E', cx + r - 13, cy + 4);
+    ctx.fillText('W', cx - r + 13, cy + 4);
+
+    // Needle
+    const rad = (state.hdg - 90) * Math.PI / 180;
+    ctx.strokeStyle = '#e0463d'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(rad) * (r - 14), cy + Math.sin(rad) * (r - 14)); ctx.stroke();
+    ctx.fillStyle = '#e2dbd3';
+    ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.font = 'bold 12px monospace'; ctx.fillStyle = '#e2dbd3';
+    ctx.fillText(`${String(state.hdg).padStart(3, '0')}°`, cx, cy + 20);
+    ctx.restore();
+  }
+
+  function takeSnapshot() {
+    if (!state || state.ended || state.shutterBusy) return;
+    SFX.shutterWhine();
+    state.shutterBusy = true;
+    // Camera shutter noise attracts stalker!
+    state.stalker.alertness = clamp(state.stalker.alertness + 20, 0, 100);
+    switchCamTab('photo');
+
+    const veil = $('shutterVeil');
+    const fill = $('devFill');
+    veil.classList.add('active');
+    fill.style.width = '0%';
+    let prog = 0;
+    const progTimer = setInterval(() => {
+      prog = Math.min(100, prog + 12);
+      fill.style.width = prog + '%';
+    }, 190);
+
+    // Raycast snapshot at shutter moment
+    const fov = 70, cols = 48, rays = [];
+    for (let i = 0; i < cols; i++) {
+      const a = normAngle(state.hdg - fov / 2 + (i / (cols - 1)) * fov);
+      rays.push(raycastWall(state.trench.grid, state.x, state.y, a, 26));
+    }
+
+    let hitPoi = null;
+    for (const p of state.pois) {
+      if (!p.revealed) continue;
+      const dist = Math.hypot(p.x - state.x, p.y - state.y);
+      const diff = angleDiff(state.hdg, bearingTo(state.x, state.y, p.x, p.y));
+      if (dist <= 15 && Math.abs(diff) <= 42) {
+        hitPoi = { poi: p, dist, relAngle: diff };
+        break;
+      }
+    }
+    const skDist = Math.hypot(state.stalker.x - state.x, state.stalker.y - state.y);
+    const skDiff = angleDiff(state.hdg, bearingTo(state.x, state.y, state.stalker.x, state.stalker.y));
+    const hitStalker = (skDist <= 18 && Math.abs(skDiff) <= 48) ? { dist: skDist, relAngle: skDiff } : null;
+
+    setTimeout(() => {
+      clearInterval(progTimer);
+      if (!state) return;
+      state.shutterBusy = false;
+      veil.classList.remove('active');
+      state.photoCount++;
+
+      let caption = '';
+      let triggerEvent = null;
+
+      if (hitStalker) {
+        caption = `极近距离拍到巨大且扭曲的深海活体轮廓与反光巨眼（距仅${Math.round(hitStalker.dist)}m）！`;
+        addSysLog('外景显影骇人画面：镜头外正贴着一道未知巨型活体轮廓！', 'bad');
+        triggerEvent = 'photo_stalker';
+      } else if (hitPoi) {
+        caption = `清晰拍获【${hitPoi.poi.label}】（距约${Math.round(hitPoi.dist)}m）`;
+        if (!hitPoi.poi.photographed) {
+          hitPoi.poi.photographed = true;
+          addSysLog(`外景取证成功：拍获【${hitPoi.poi.label}】！正在向母船回传图像判读…`, 'good');
+          state.timeline.push(`${fmtTime(state.timeLeft)} 拍获 ${hitPoi.poi.label}`);
+          if (hitPoi.poi.id === 'TARGET-1') {
+            state.pois[1].revealed = true;
+            triggerEvent = 'photo_t1';
+          } else if (hitPoi.poi.id === 'TARGET-2') {
+            state.exitNode.revealed = true;
+            triggerEvent = 'photo_t2';
+          }
+        }
+      } else if (state.proxF < 5) {
+        caption = `正前方 ${state.proxF.toFixed(1)}m 处是陡峭玄武岩绝壁，无通路`;
+      } else {
+        caption = `幽暗海沟岩壁与悬浮海雪（前方净空约${Math.round(state.proxF)}m，未见目标物）`;
+      }
+
+      state.lastPhoto = {
+        idx: state.photoCount, x: Math.round(state.x), y: Math.round(state.y), hdg: state.hdg,
+        rays, hitPoi, hitStalker, caption
+      };
+      renderPhotoCanvas();
+      renderHud();
+      if (triggerEvent) triggerProactiveMuse(triggerEvent);
+    }, 1850);
+  }
+
+  function renderPhotoCanvas() {
+    const c = $('photoCanvas');
+    if (!c || activeCamTab !== 'photo') return;
+    const rect = c.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = Math.floor(rect.width * dpr); c.height = Math.floor(rect.height * dpr);
+    const ctx = c.getContext('2d');
+    ctx.save(); ctx.scale(dpr, dpr);
+    const W = rect.width, H = rect.height;
+
+    ctx.fillStyle = '#060505'; ctx.fillRect(0, 0, W, H);
+    if (!state || !state.lastPhoto) {
+      ctx.fillStyle = '#756254'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('REAR EXTERNAL CAMERA · NO EXPOSURE', W / 2, H / 2 - 5);
+      ctx.fillStyle = '#4e4138'; ctx.font = '10px monospace';
+      ctx.fillText('按下绿色快门拍摄前方深海低清实景', W / 2, H / 2 + 12);
+      ctx.restore(); return;
+    }
+
+    const p = state.lastPhoto;
+    const bg = ctx.createRadialGradient(W * 0.5, H * 0.48, 8, W * 0.5, H * 0.5, W * 0.65);
+    bg.addColorStop(0, '#2e2117'); bg.addColorStop(0.55, '#140e0b'); bg.addColorStop(1, '#050404');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    // 2.5D cliff columns
+    const colW = W / p.rays.length;
+    for (let i = 0; i < p.rays.length; i++) {
+      const dist = p.rays[i];
+      if (dist >= 25.5) continue;
+      const wallH = clamp((H * 4.5) / Math.max(1.2, dist), 10, H * 0.96);
+      const topY = (H - wallH) * 0.5 + Math.sin(i * 0.8 + p.idx) * 3;
+      const shade = clamp(1 - dist / 25, 0.08, 0.88);
+      ctx.fillStyle = `rgb(${Math.floor(178 * shade)},${Math.floor(126 * shade)},${Math.floor(88 * shade)})`;
+      ctx.fillRect(i * colW, topY, colW + 1, wallH);
+    }
+
+    if (p.hitStalker) {
+      // Terrifying giant abyssal silhouette + glowing pale eye
+      const sx = W * (0.5 + p.hitStalker.relAngle / 80);
+      const sc = clamp(12 / Math.max(3, p.hitStalker.dist), 0.7, 2.0);
+      ctx.save(); ctx.translate(sx, H * 0.52); ctx.scale(sc, sc);
+      ctx.fillStyle = '#090707';
+      ctx.beginPath(); ctx.ellipse(0, 8, 52, 26, -0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(235, 175, 120, 0.6)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 8, 46, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+      ctx.fillStyle = '#ffe2be';
+      ctx.beginPath(); ctx.arc(10, -2, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#050404';
+      ctx.beginPath(); ctx.arc(11, -2, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (p.hitPoi) {
+      const px = W * (0.5 + p.hitPoi.relAngle / 80);
+      const sc = clamp(11 / Math.max(2.8, p.hitPoi.dist), 0.6, 1.8);
+      ctx.save(); ctx.translate(px, H * 0.56); ctx.scale(sc, sc);
+      if (p.hitPoi.poi.type === 'wreck') {
+        ctx.fillStyle = '#dba977';
+        ctx.beginPath(); ctx.ellipse(0, 6, 36, 15, -0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#140e0a'; ctx.fillRect(-18, -2, 13, 9);
+        ctx.beginPath(); ctx.arc(12, 3, 6, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = '#e7b580';
+        ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(18, 22); ctx.lineTo(-18, 22); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#ffdaa8'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(0, -4, 15, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Heavy Iron Lung low-res grain
+    const prng = mulberry32(p.idx * 7919 + state.seed);
+    for (let i = 0; i < 650; i++) {
+      const a = prng() * 0.24;
+      ctx.fillStyle = prng() > 0.5 ? `rgba(255,220,180,${a.toFixed(2)})` : `rgba(0,0,0,${(a * 1.4).toFixed(2)})`;
+      ctx.fillRect(prng() * W, prng() * H, 1.6, 1.6);
+    }
+    const vig = ctx.createRadialGradient(W * 0.5, H * 0.5, W * 0.2, W * 0.5, H * 0.5, W * 0.66);
+    vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,0.82)');
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  function renderMapCanvas() {
+    const c = $('mapCanvas');
+    if (!c || !state || activeCamTab !== 'map') return;
+    const rect = c.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = Math.floor(rect.width * dpr); c.height = Math.floor(rect.height * dpr);
+    const ctx = c.getContext('2d');
+    ctx.save(); ctx.scale(dpr, dpr);
+    const W = rect.width, H = rect.height;
+
+    ctx.fillStyle = '#0b1013'; ctx.fillRect(0, 0, W, H);
+    const pad = 16, size = Math.min(W - pad * 2, H - pad * 2);
+    const ox = (W - size) * 0.5, oy = (H - size) * 0.5, sx = size / MAP_W, sy = size / MAP_H;
+
+    // Unmarked old trench paper map (NO POI dots — player MUST get coords from Muse AI!)
+    const g = state.trench.oldMapGrid;
+    ctx.fillStyle = '#1b262d'; ctx.fillRect(ox, oy, size, size);
+    ctx.fillStyle = '#091014';
+    for (let y = 0; y < MAP_H; y += 2) {
+      for (let x = 0; x < MAP_W; x += 2) {
+        if (g[y * MAP_W + x] === 0) ctx.fillRect(ox + x * sx, oy + y * sy, sx * 2.1, sy * 2.1);
+      }
+    }
+
+    ctx.strokeStyle = 'rgba(130, 175, 195, 0.17)'; ctx.lineWidth = 0.8;
+    ctx.font = '8px monospace'; ctx.fillStyle = '#627c89';
+    for (let v = 0; v <= 100; v += 20) {
+      const gx = ox + v * sx, gy = oy + v * sy;
+      ctx.beginPath(); ctx.moveTo(gx, oy); ctx.lineTo(gx, oy + size); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox, gy); ctx.lineTo(ox + size, gy); ctx.stroke();
+      if (v > 0 && v < 100) { ctx.fillText(String(v), gx - 5, oy - 3); ctx.fillText(String(v), ox - 13, gy + 3); }
+    }
+    ctx.strokeStyle = '#3c5360'; ctx.strokeRect(ox, oy, size, size);
+    ctx.fillStyle = '#e2913b'; ctx.font = '9px monospace'; ctx.fillText('N 0°', ox + size + 4, oy + 10);
+
+    // Simple mode transient 3s position flash ONLY when player clicks "核对位置"
+    if (state.locateFlashSec > 0) {
+      const px = ox + state.x * sx, py = oy + state.y * sy;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(state.hdg * Math.PI / 180);
+      ctx.fillStyle = '#58d699';
+      ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(4, 5); ctx.lineTo(-4, 5); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.fillStyle = '#8b7766'; ctx.font = '8.5px monospace';
+    ctx.fillText('无标静态纸图 · 目标坐标请听取母船电台下达', ox, oy + size + 11);
+    ctx.restore();
+  }
+
+  /* ================= 7. PROACTIVE MUSE MOTHER-SHIP AI ================= */
+  const MuseAdapter = {
+    getCtx() {
+      if (window.MusePluginHost && typeof window.MusePluginHost.getContext === 'function') {
+        try { return window.MusePluginHost.getContext() || {}; } catch (_) {}
+      }
+      return { fuelMode: 'demo', accountName: '', accountLoggedIn: false };
+    },
+    isLive() {
+      return !!(window.MusePluginHost && typeof window.MusePluginHost.sendTurn === 'function' && this.getCtx().fuelMode === 'live');
+    },
+    updateFuelUi() {
+      const ctx = this.getCtx();
+      const live = !!(window.MusePluginHost && ctx.fuelMode === 'live');
+      $('fuelDot').classList.toggle('live', live);
+      $('fuelLabel').textContent = live ? (ctx.accountLoggedIn ? `Muse · ${ctx.accountName || '已连'}` : 'Muse · 待登录') : '离线演示';
+    },
+
+    buildFacts() {
+      const st = state;
+      const p1 = st.pois[0], p2 = st.pois[1], ex = st.exitNode;
+      const skDist = Math.round(Math.hypot(st.stalker.x - st.x, st.stalker.y - st.y));
+      const exDist = Math.round(Math.hypot(ex.x - st.x, ex.y - st.y));
+      const cN = Math.round(raycastWall(st.trench.grid, st.x, st.y, 0, 20));
+      const cE = Math.round(raycastWall(st.trench.grid, st.x, st.y, 90, 20));
+      const cS = Math.round(raycastWall(st.trench.grid, st.x, st.y, 180, 20));
+      const cW = Math.round(raycastWall(st.trench.grid, st.x, st.y, 270, 20));
+      return `潜艇${st.hullCode} 坐标(${Math.round(st.x)},${Math.round(st.y)}) 航向${st.hdg}° 档位${st.gear}｜四向净空:北${cN}东${cE}南${cS}西${cW}｜船体${Math.round(st.hull)}% 氧${Math.round(st.o2)}% 积水${Math.round(st.flood)}% 起火:${st.cabinFire} 渗水:${st.leaking}｜目标1「${p1.label}」坐标(${p1.x},${p1.y}) 已拍:${p1.photographed}｜目标2「${p2.label}」坐标(${p2.x},${p2.y}) 解锁:${p2.revealed} 已拍:${p2.photographed}｜撤离区(${ex.x},${ex.y}) 距${exDist}m 已解锁上浮:${st.ascentUnlocked}｜游荡未知实体距潜艇${skDist}m｜最新照片:${st.lastPhoto ? st.lastPhoto.caption : '无'}｜本艇灭火规程:${st.repairProto.ruleText}`;
+    },
+
+    buildPrompt(triggerOrMsg, isProactive) {
+      const st = state;
+      const facts = this.buildFacts();
+      const intro = !st.musePrimed
+        ? `${museSessionStarted ? '【新下潜开始：忘掉上一局，立即切换下方母船控制官】\n' : ''}【纯文字写实深海电台角色扮演｜严禁调工具/搜索/代码｜2～3句紧凑口语】
+你是水面母船控制官「${st.navigator.name}」（${st.navigator.role}）。性格：${st.navigator.style}
+玩家独自被焊封在无窗铁壳潜艇内盲航，手里海图没有目标点，也没有维修手册，完全依赖你的电台指挥。
+【实时母船遥测与机密档案】
+${facts}
+【关键规则】
+1. 只有当目标1和目标2均已拍获(已拍:true)，且玩家抵达撤离区附近(距<=12m)并向你汇报请求上浮时，你才在句末 JSON 中输出 "unlock":true 帮他远程解锁上浮压载锁！未满足条件绝不可设 true。
+2. 遇到起火时，务必准确告诉玩家本艇专属灭火规程（不要瞎编）。
+3. 只输出2～3句不换行，句末紧跟 <<<IL{"unlock":false}>>>`
+        : `【水声电台续联｜实时遥测：${facts}｜保持「${st.navigator.name}」口吻，2～3句不换行，满足双目标拍齐且在撤离区12m内可设"unlock":true，句末附<<<IL{"unlock":false}>>>】`;
+
+      const eventMap = {
+        dive_start: '【母船主动首呼】潜艇刚下潜至海沟底部，请立刻报出第一个目标点「目标1」的名称与精确坐标，简短提醒盲航要点。',
+        photo_t1: '【母船收到目标1快照】玩家刚刚拍到了目标1！请简短判读画面，并立刻下达第二个目标点「目标2」的名称与精确坐标！',
+        photo_t2: '【母船收到目标2快照】玩家拍齐了两个目标！请立刻下达「撤离区」坐标，并告诉他抵达撤离区后呼叫你解锁应急上浮锁！',
+        photo_stalker: '【母船收到骇人快照】玩家刚拍到了贴近潜艇的未知巨型深海生物！按你的人设震惊回应并给出逃生/静默指令！',
+        stalker_near: '【母船长距水听警报】你监测到巨型未知生物正逼近潜艇！立刻紧急呼叫警告他停机静默！',
+        cabin_fire: '【母船遥测告警】潜艇舱壁突发电气起火！立刻紧急呼叫并告知他本艇专属的正确灭火开关顺序！'
+      };
+      const body = isProactive ? (eventMap[triggerOrMsg] || '请向潜艇发报。') : `驾驶员呼叫：「${triggerOrMsg}」`;
+      return `${intro}\n\n${body}`;
+    },
+
+    cleanStream(raw) {
+      let s = String(raw || '');
+      const idx = s.indexOf('<<<IL');
+      if (idx >= 0) s = s.slice(0, idx);
+      return s.replace(/```[\s\S]*?```/g, '').trim();
+    },
+
+    parseReply(raw) {
+      let text = String(raw || '').trim();
+      let unlock = false;
+      const m = text.match(/<<<IL\s*(\{[\s\S]*?\})\s*>>>/);
+      if (m) {
+        try { const o = JSON.parse(m[1]); unlock = !!o.unlock; } catch (_) {}
+        text = text.slice(0, m.index).trim();
+      } else {
+        const cut = text.indexOf('<<<IL');
+        if (cut >= 0) text = text.slice(0, cut).trim();
+      }
+      return { text: text || '母船信号波动，请再报一次你的坐标与现状。', unlock };
+    },
+
+    async send(triggerOrMsg, isProactive, onChunk) {
+      if (this.isLive()) {
+        const prompt = this.buildPrompt(triggerOrMsg, isProactive);
+        try {
+          onChunk('母船水声信道接入中…');
+          const res = await window.MusePluginHost.sendTurn(prompt, {
+            newChat: !museSessionStarted,
+            stopMarker: '>>>',
+            onChunk: p => { const c = this.cleanStream(p); if (c) onChunk(c); }
+          });
+          museSessionStarted = true;
+          state.musePrimed = true;
+          return this.parseReply(res && res.text);
+        } catch (err) {
+          const code = (err && err.code) || '';
+          if (code === 'NOT_LOGGED_IN') toast('所选 Muse 账号未登录，本次已回退离线领航', 'warn');
+          else if (code !== 'DEMO_MODE' && code !== 'CANCELLED') toast(`Muse 通信异常(${code || 'ERR'})，已回退离线领航`, 'warn');
+        }
+      }
+      const res = demoMotherShip(triggerOrMsg, isProactive);
+      let acc = '';
+      for (const ch of Array.from(res.text)) {
+        acc += ch; onChunk(acc);
+        await new Promise(r => setTimeout(r, 12 + Math.random() * 12));
+      }
+      return res;
+    }
+  };
+
+  function demoMotherShip(input, isProactive) {
+    const st = state;
+    const p1 = st.pois[0], p2 = st.pois[1], ex = st.exitNode;
+    const exDist = Math.round(Math.hypot(ex.x - st.x, ex.y - st.y));
+    const allPhotographed = p1.photographed && p2.photographed;
+
+    if (isProactive) {
+      if (input === 'dive_start') {
+        return { text: `${st.hullCode}，这里是母船${st.navigator.name}。纸图没标点位，听好第一目标：【${p1.label}】位于坐标 (${p1.x}, ${p1.y})。用推杆慢速盲航过去，切到船尾拍清照片传回！`, unlock: false };
+      }
+      if (input === 'photo_t1') {
+        return { text: `收到【${p1.label}】清晰影像！母船马上解锁第二目标：【${p2.label}】位于坐标 (${p2.x}, ${p2.y})。注意海沟里有东西对噪音敏感，别一直开全速！`, unlock: false };
+      }
+      if (input === 'photo_t2') {
+        return { text: `两处关键取证全部回传完毕！立刻驶往应急撤离区 (${ex.x}, ${ex.y})，抵达附近后呼叫我下发上浮压载解锁码！`, unlock: false };
+      }
+      if (input === 'photo_stalker') {
+        return { text: `天哪……快门把那东西引过来了！别再拍照也别开全速，立刻切回驾驶台拉【停机静默】等它游开！`, unlock: false };
+      }
+      if (input === 'stalker_near') {
+        return { text: `紧急警告！母船长距水听器看到一个巨型未知活体正朝你坐标逼近！立刻把推进器拉回【0 停机静默】并关闭抽水泵！`, unlock: false };
+      }
+      if (input === 'cabin_fire') {
+        return { text: `遥测告警：你舱壁爆发了${st.repairProto.fireDesc}！切到【舱壁机电】，严格按本艇规程操作：${st.repairProto.ruleText}`, unlock: false };
+      }
+    }
+
+    const q = String(input || '');
+    if (allPhotographed && exDist <= 13 && /(上浮|解锁|撤离|到了|抵达|放我上去|开锁)/.test(q)) {
+      return { text: `核验通过！你已在撤离区(${ex.x},${ex.y})且双目标影像完整，母船已向你的【舱壁机电箱】下发上浮解锁信号，立刻切去拉动绿色压载锁！`, unlock: true };
+    }
+    if (/(火|烧|烟|排障|怎么修|顺序|开关)/.test(q)) {
+      return { text: `听清本艇规程：${st.repairProto.ruleText}（漏水请先开抽水泵再拧紧堵漏阀）。`, unlock: false };
+    }
+    if (/(坐标|目标|在哪|去哪|路线|方向|怎么走)/.test(q)) {
+      const tgt = !p1.photographed ? p1 : (!p2.photographed ? p2 : ex);
+      const brg = bearingTo(st.x, st.y, tgt.x, tgt.y);
+      const dist = Math.round(Math.hypot(tgt.x - st.x, tgt.y - st.y));
+      return { text: `母船核对：你当前在(${Math.round(st.x)},${Math.round(st.y)})，当前目标【${tgt.label}】在(${tgt.x},${tgt.y})，直线方位 ${String(brg).padStart(3, '0')}° 距约 ${dist}m。${allPhotographed && exDist <= 13 ? '你已到撤离区，对我说“请求解锁上浮”即可开锁！' : ''}`, unlock: false };
+    }
+    return { text: `母船收到。当前目标：${!p1.photographed ? `${p1.label}(${p1.x},${p1.y})` : (!p2.photographed ? `${p2.label}(${p2.x},${p2.y})` : `撤离区(${ex.x},${ex.y})，抵达后呼叫解锁上浮`)}。有火情顺序或路线疑问随时问我。`, unlock: false };
+  }
+
+  let proactiveQueue = [];
+  async function triggerProactiveMuse(eventKey) {
+    if (!state || state.ended) return;
+    if (state.transmitting) { proactiveQueue.push(eventKey); return; }
+    state.transmitting = true;
+    $('btnSend').disabled = true;
+    SFX.radioChime();
+    renderHud();
+
+    const bubble = addNavBubble('母船紧急呼入中…');
+    updateRadioBar(`${state.navigator.name} · 呼入中`, '水声信道接入中…', true);
+    const res = await MuseAdapter.send(eventKey, true, chunk => {
+      bubble.textContent = chunk;
+      updateRadioBar(`${state.navigator.name} · 母船`, chunk, !state.radioOpen);
+      $('commsLog').scrollTop = $('commsLog').scrollHeight;
+    });
+    state.transmitting = false;
+    $('btnSend').disabled = false;
+    bubble.textContent = res.text;
+    updateRadioBar(`${state.navigator.name} · 母船`, res.text, !state.radioOpen);
+    applyMuseUnlock(res.unlock);
+    renderHud();
+
+    if (proactiveQueue.length) {
+      const next = proactiveQueue.shift();
+      setTimeout(() => triggerProactiveMuse(next), 350);
+    }
+  }
+
+  async function sendRadio(raw) {
+    if (!state || state.ended || state.transmitting) return;
+    const msg = String(raw || '').trim();
+    if (!msg) return;
+    SFX.ensure(); SFX.clunk();
+    addPlayerBubble(msg);
+    state.transmitting = true;
+    $('btnSend').disabled = true;
+    renderHud();
+
+    const bubble = addNavBubble('母船接收判读中…');
+    const res = await MuseAdapter.send(msg, false, chunk => {
+      bubble.textContent = chunk;
+      updateRadioBar(`${state.navigator.name} · 母船`, chunk, false);
+      $('commsLog').scrollTop = $('commsLog').scrollHeight;
+    });
+    state.transmitting = false;
+    $('btnSend').disabled = false;
+    bubble.textContent = res.text;
+    updateRadioBar(`${state.navigator.name} · 母船`, res.text, false);
+    applyMuseUnlock(res.unlock);
+    renderHud();
+  }
+
+  function applyMuseUnlock(wantUnlock) {
+    if (!wantUnlock || !state || state.ascentUnlocked) return;
+    const allDone = state.pois.every(p => p.photographed);
+    const nearExit = Math.hypot(state.x - state.exitNode.x, state.y - state.exitNode.y) <= 14;
+    if (allDone && nearExit) {
+      state.ascentUnlocked = true;
+      SFX.radioChime();
+      addSysLog('母船水声加密指令已到达：【舱壁机电箱 → 紧急上浮压载锁】已解锁！', 'good');
+      state.timeline.push(`${fmtTime(state.timeLeft)} 母船解锁紧急上浮压载锁`);
+    }
+  }
+
+  /* ================= 8. ENGINEERING MULTI-STEP HANDLERS ================= */
+  function handleExtinguish() {
+    if (!state || state.ended) return;
+    if (!state.cabinFire) { toast('舱内当前没有明火'); return; }
+    SFX.clunk();
+    const proto = state.repairProto.id;
+    // Strict sequence validation!
+    if (state.swPower) {
+      state.hull = Math.max(0, state.hull - 10);
+      SFX.crash(); triggerShake();
+      addSysLog('违章操作！未切断【主推进供电】即带电喷射灭火，引发高压电弧闪爆（船体 -10%）！', 'bad');
+      renderHud(); return;
+    }
+    if (proto === 'cut_vent_ext' && !state.swVent) {
+      state.o2 = Math.max(0, stO2Drop(6));
+      addSysLog('排障顺序错误！本艇规程要求【先打开高压泄压阀(OPEN)】再喷射灭火（可呼叫母船确认顺序）！', 'bad');
+      renderHud(); return;
+    }
+    state.cabinFire = false;
+    addSysLog('正确执行本艇灭火规程！明火已扑灭，可重新闭合【主推进供电】继续航行。', 'good');
+    state.timeline.push(`${fmtTime(state.timeLeft)} 按规程扑灭舱内起火`);
+    renderHud();
+  }
+  function stO2Drop(n) { return Math.max(0, state.o2 - n); }
+
+  function handlePatchLeak() {
+    if (!state || state.ended) return;
+    if (!state.leaking) { toast('底舱目前无渗水点'); return; }
+    SFX.clunk();
+    state.leaking = false;
+    addSysLog('堵漏手轮已拧死，底舱停止进水（可保持抽水泵排干余水后关闭）。', 'good');
+    state.timeline.push(`${fmtTime(state.timeLeft)} 完成底舱堵漏`);
+    renderHud();
+  }
+
+  /* ================= 9. UI RENDERING, STATIONS & VOICE STT ================= */
+  function updateRadioBar(who, snippet, incoming) {
+    $('radioWho').textContent = who;
+    $('radioSnippet').textContent = snippet;
+    $('radioBar').classList.toggle('incoming', !!incoming);
+    state.unreadRadio = !!incoming;
+  }
+
+  function setRadioOpen(open) {
+    if (!state) return;
+    state.radioOpen = open;
+    $('radioDrawer').classList.toggle('open', open);
+    $('radioOpenLbl').textContent = open ? '收起 ▼' : '电台 ▲';
+    if (open) {
+      $('radioBar').classList.remove('incoming');
+      state.unreadRadio = false;
+      $('commsLog').scrollTop = $('commsLog').scrollHeight;
+    }
+  }
+
+  function switchStation(stName) {
+    if (!state || activeStation === stName) return;
+    SFX.footstep();
+    const veil = $('turnVeil');
+    veil.classList.add('show');
+    setTimeout(() => {
+      activeStation = stName;
+      document.querySelectorAll('.station-view').forEach(v => v.classList.remove('active'));
+      $(stName === 'helm' ? 'viewHelm' : (stName === 'cam' ? 'viewCam' : 'viewEng')).classList.add('active');
+      document.querySelectorAll('.st-tab').forEach(t => t.classList.toggle('active', t.dataset.station === stName));
+      veil.classList.remove('show');
+      renderAll();
+    }, 240);
+  }
+
+  function switchCamTab(tab) {
+    activeCamTab = tab;
+    document.querySelectorAll('.sub-tab').forEach(t => t.classList.toggle('active', t.dataset.camtab === tab));
+    $('photoCanvas').classList.toggle('active', tab === 'photo');
+    $('mapCanvas').classList.toggle('active', tab === 'map');
+    if (tab === 'photo') renderPhotoCanvas();
+    else renderMapCanvas();
+    renderHud();
+  }
+
+  function addNavBubble(text) {
+    const log = $('commsLog'), div = document.createElement('div');
+    div.className = 'msg nav';
+    div.innerHTML = `<div class="msg-meta"><span>${state.navigator.name} · 母船</span><span>T-${fmtTime(state.timeLeft)}</span></div><div class="msg-bubble"></div>`;
+    const b = div.querySelector('.msg-bubble'); b.textContent = text;
+    log.appendChild(div); log.scrollTop = log.scrollHeight;
+    return b;
+  }
+  function addPlayerBubble(text) {
+    const log = $('commsLog'), div = document.createElement('div');
+    div.className = 'msg player';
+    div.innerHTML = `<div class="msg-meta"><span>${state.hullCode} 驾驶员</span><span>T-${fmtTime(state.timeLeft)}</span></div><div class="msg-bubble"></div>`;
+    div.querySelector('.msg-bubble').textContent = text;
+    log.appendChild(div); log.scrollTop = log.scrollHeight;
+  }
+  function addSysLog(text, kind = '') {
+    const log = $('commsLog'), div = document.createElement('div');
+    div.className = 'msg sys' + (kind ? ' ' + kind : '');
+    div.innerHTML = `<div class="msg-bubble">▸ ${text}</div>`;
+    log.appendChild(div); log.scrollTop = log.scrollHeight;
+    if (!state.radioOpen && (kind === 'bad' || kind === 'good')) toast(text, kind === 'bad' ? 'warn' : '');
+  }
+
+  function renderHud() {
+    if (!state) return;
+    const st = state;
+    const cv = $('clockVal');
+    cv.textContent = fmtTime(st.timeLeft);
+    cv.className = 'clock-val' + (st.timeLeft <= 60 ? ' crit' : '');
+    $('clockBox').classList.toggle('paused', st.transmitting);
+
+    $('valHull').textContent = String(Math.round(st.hull));
+    $('valO2').textContent = String(Math.round(st.o2));
+    $('valFlood').textContent = String(Math.round(st.flood));
+    const gNames = { '-1': '倒车', '0': '停机', '1': '慢速', '2': '全速' };
+    $('valGear').textContent = st.swPower ? gNames[String(st.gear)] : '断电';
+
+    // Simple mode gets amber/red warnings; Hardcore stays strictly raw
+    const simple = st.difficulty === 'simple';
+    const setC = (id, lv) => { const e = $(id); e.classList.remove('warn', 'crit'); if (simple && lv) e.classList.add(lv); };
+    setC('cellHull', st.hull <= 35 ? 'crit' : (st.hull <= 65 ? 'warn' : ''));
+    setC('cellO2', st.o2 <= 25 ? 'crit' : (st.o2 <= 50 ? 'warn' : ''));
+    setC('cellFlood', st.flood >= 55 ? 'crit' : (st.flood >= 20 ? 'warn' : ''));
+
+    // Helm readouts
+    $('drumCoord').textContent = `${String(Math.round(st.x)).padStart(2, '0')} · ${String(Math.round(st.y)).padStart(2, '0')}`;
+    const setLed = (id, d) => { $(id).className = 'pled' + (d < 4.2 ? ' danger' : (d < 8.5 ? ' near' : '')); };
+    setLed('pledL', st.proxL); setLed('pledF', st.proxF); setLed('pledR', st.proxR);
+
+    document.querySelectorAll('.gear-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.gear) === st.gear));
+    $('noiseTag').textContent = !st.swPower ? '噪音：断电静默' : (st.gear === 2 ? '噪音：极高（易招惹未知实体!）' : (st.gear === 0 ? '噪音：静默' : '噪音：低'));
+    $('btnPing').disabled = st.pingCooldown > 0 || st.ended;
+    $('pingSub').textContent = st.pingCooldown > 0 ? `冷却 ${Math.ceil(st.pingCooldown)}s` : 'PING';
+
+    // Camera / Map
+    $('crtStamp').textContent = activeCamTab === 'map'
+      ? `UNMARKED CHART · ${st.difficulty === 'hardcore' ? 'HARDCORE' : 'STD'}`
+      : (st.lastPhoto ? `CAM #${st.lastPhoto.idx} · (${st.lastPhoto.x},${st.lastPhoto.y}) ${st.lastPhoto.hdg}°` : 'REAR CAM · STANDBY');
+    $('btnLocate').disabled = st.difficulty === 'hardcore' || st.locateLeft <= 0;
+    $('locSub').textContent = st.difficulty === 'hardcore' ? '硬核禁用' : `剩余 ${st.locateLeft} 次`;
+
+    // Engineering Bulkhead
+    const setSw = (id, on, onTxt, offTxt) => {
+      const el = $(id); el.classList.toggle('on', on);
+      el.querySelector('.sw-pill').textContent = on ? onTxt : offTxt;
+    };
+    setSw('swPower', st.swPower, 'ON', 'OFF');
+    setSw('swPump', st.swPump, 'ON', 'OFF');
+    setSw('swVent', st.swVent, 'OPEN', 'SHUT');
+    setSw('swAuxO2', st.swAuxO2, 'ON', 'OFF');
+
+    const engDiag = $('engDiag');
+    if (st.cabinFire || st.leaking) {
+      engDiag.classList.add('danger');
+      const issues = [];
+      if (st.cabinFire) issues.push(`${st.repairProto.fireDesc}（请呼叫母船确认正确开关顺序！）`);
+      if (st.leaking) issues.push(`底舱正在渗水（积水 ${Math.round(st.flood)}%）`);
+      engDiag.textContent = '⚠ 警报：' + issues.join(' ｜ ');
+    } else {
+      engDiag.classList.remove('danger');
+      engDiag.textContent = '舱壁机电系统：各回路运行正常。注意：最终上浮前须由母船 AI 核验解锁下方压载锁。';
+    }
+
+    const asc = $('btnAscent');
+    asc.classList.toggle('unlocked', st.ascentUnlocked);
+    asc.textContent = st.ascentUnlocked ? '🟢 拉动紧急上浮压载锁 · 脱离海沟！' : '🔒 紧急上浮压载锁（待母船 AI 解锁）';
+
+    // Alert dots on bottom station tabs
+    const helmTab = document.querySelector('[data-station="helm"]');
+    const engTab = document.querySelector('[data-station="eng"]');
+    helmTab.classList.toggle('alert', Math.min(st.proxL, st.proxF, st.proxR) < 4.2 && activeStation !== 'helm');
+    engTab.classList.toggle('alert', (st.cabinFire || st.leaking || st.ascentUnlocked) && activeStation !== 'eng');
+  }
+
+  function renderAll() {
+    renderHud();
+    if (activeStation === 'helm') renderCompass();
+    else if (activeStation === 'cam') {
+      if (activeCamTab === 'photo') renderPhotoCanvas();
+      else renderMapCanvas();
+    }
+  }
+
+  function renderQuickBar() {
+    const bar = $('quickBar');
+    if (!state || state.difficulty === 'hardcore') { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+    bar.classList.remove('hidden');
+    const chips = ['报一下我当前坐标和目标方位', '舱壁起火了，正确的开关顺序是什么？', '我到撤离区了，请求解锁紧急上浮！', '外面声呐狂响怎么办？'];
+    bar.innerHTML = chips.map(c => `<button class="q-chip" type="button">${c}</button>`).join('');
+    bar.querySelectorAll('.q-chip').forEach(b => b.onclick = () => sendRadio(b.textContent));
+  }
+
+  function refreshStartStats() {
+    const s = StatsStore.load();
+    $('stTotal').textContent = String(s.total);
+    $('stWins').textContent = s.total ? Math.round((s.wins / s.total) * 100) + '%' : '0%';
+    $('stBest').textContent = s.bestHardcoreSec != null ? fmtTime(s.bestHardcoreSec) : '--:--';
+  }
+
+  function startNewDive() {
+    SFX.ensure(); SFX.clunk();
+    clearInterval(simTimer);
+    proactiveQueue = [];
+    state = generateDive(selectedDifficulty);
+    computeProximity();
+    $('startModal').classList.remove('open');
+    $('reportModal').classList.remove('open');
+    $('commsLog').innerHTML = '';
+    $('rdTitle').textContent = `水声电台 · ${state.navigator.name} (${state.navigator.role})`;
+
+    activeStation = 'helm';
+    document.querySelectorAll('.station-view').forEach(v => v.classList.remove('active'));
+    $('viewHelm').classList.add('active');
+    document.querySelectorAll('.st-tab').forEach(t => t.classList.toggle('active', t.dataset.station === 'helm'));
+
+    renderQuickBar();
+    renderAll();
+    setRadioOpen(true); // Open radio immediately so player receives live Muse Stage-1 coordinates!
+    addSysLog(`舱盖焊封完成：${state.hullCode} 抵达 ${state.depth}m 海沟底部，正在接入母船领航台…`);
+    triggerProactiveMuse('dive_start');
+
+    simTimer = setInterval(() => stepSimulation(0.25), 250);
+  }
+
+  function finishDive(won, reason) {
+    if (!state || state.ended) return;
+    state.ended = true;
+    clearInterval(simTimer);
+    SFX.setEngineGear(0, false);
+
+    const rec = StatsStore.load();
+    rec.total++;
+    if (won) {
+      rec.wins++;
+      if (state.difficulty === 'hardcore') {
+        const u = Math.round(state.elapsed);
+        if (rec.bestHardcoreSec == null || u < rec.bestHardcoreSec) rec.bestHardcoreSec = u;
+      }
+    }
+    StatsStore.save(rec);
+    refreshStartStats();
+
+    let grade = '失联';
+    if (won) {
+      if (state.difficulty === 'hardcore' && state.hull >= 75) grade = 'S · 铁肺传奇舵手';
+      else if (state.hull >= 55) grade = 'A · 深渊生还者';
+      else grade = 'B · 残壳脱险';
+    }
+    $('repTitle').textContent = won ? `${state.hullCode} 成功上浮生还` : `${state.hullCode} 永久失联`;
+    const badge = $('repBadge');
+    badge.textContent = `${grade} · 用时 ${fmtTime(state.elapsed)} · ${state.difficulty === 'hardcore' ? '硬核铁肺' : '简单模式'}`;
+    badge.className = 'report-badge ' + (won ? 'win' : 'loss');
+
+    $('repSummary').innerHTML = `<h4>最终判定</h4>${reason}`;
+    $('repStats').innerHTML = `<h4>航行记录</h4>船体完整度：${Math.round(state.hull)}%｜剩余氧气：${Math.round(state.o2)}%｜撞壁：${state.collisions} 次｜遭未知实体撞击：${state.stalkerHits} 次｜拍照：${state.photoCount} 张${state.trench.rockslide ? '<br>隐藏地形：旧纸图捷径存在未标明塌方。' : ''}`;
+    $('repNotes').innerHTML = `<h4>时间线复盘</h4>${state.timeline.length ? state.timeline.map(x => '• ' + x).join('<br>') : '• 暂无记录'}`;
+    $('reportModal').classList.add('open');
+  }
+
+  /* Voice STT */
+  const Voice = {
+    listening: false, rec: null,
+    hasNative() { return !!(window.MusePluginHost && window.MusePluginHost.stt && window.MusePluginHost.stt.isAvailable()); },
+    toggle(onFinal) {
+      const btn = $('btnMic');
+      const setUi = on => { btn.classList.toggle('listening', on); SFX.duck(on); };
+      if (this.hasNative()) {
+        if (this.listening) { window.MusePluginHost.stt.stop(); return; }
+        this.listening = true; setUi(true);
+        let fin = '';
+        const ok = window.MusePluginHost.stt.start({
+          lang: 'zh-CN',
+          onPartial: t => { if (t) $('askInput').value = t; },
+          onResult: t => { if (t) { fin = t; $('askInput').value = t; } },
+          onError: c => { if (c === 'ERROR_PERMISSIONS') toast('请授予麦克风权限', 'warn'); },
+          onEnd: () => {
+            this.listening = false; setUi(false);
+            const s = (fin || $('askInput').value || '').trim();
+            if (s) { $('askInput').value = ''; onFinal(s); }
+          }
+        });
+        if (!ok) { this.listening = false; setUi(false); toast('原生语音不可用，请打字', 'warn'); }
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { toast('当前环境不支持语音，请直接打字', 'warn'); return; }
+      if (this.listening && this.rec) { this.rec.stop(); return; }
+      const r = new SR(); r.lang = 'zh-CN'; r.interimResults = true;
+      this.rec = r; this.listening = true; setUi(true);
+      let fin = '';
+      r.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; fin = t; $('askInput').value = t; };
+      r.onend = () => { this.listening = false; setUi(false); const s = (fin || $('askInput').value || '').trim(); if (s) { $('askInput').value = ''; onFinal(s); } };
+      r.onerror = () => { this.listening = false; setUi(false); };
+      r.start();
+    }
+  };
+
+  function bindEvents() {
+    $('diffSimple').onclick = () => { SFX.clunk(); selectedDifficulty = 'simple'; $('diffSimple').classList.add('selected'); $('diffHardcore').classList.remove('selected'); };
+    $('diffHardcore').onclick = () => { SFX.clunk(); selectedDifficulty = 'hardcore'; $('diffHardcore').classList.add('selected'); $('diffSimple').classList.remove('selected'); };
+    $('btnStartDive').onclick = startNewDive;
+    $('btnRestart').onclick = () => { $('reportModal').classList.remove('open'); $('startModal').classList.add('open'); };
+    $('btnMenu').onclick = () => { refreshStartStats(); $('startModal').classList.toggle('open'); };
+    $('btnAudio').onclick = () => {
+      const next = !SFX.enabled; SFX.setEnabled(next);
+      $('btnAudio').classList.toggle('active', next); $('btnAudio').textContent = next ? '声效' : '静音';
+    };
+
+    // 3-Station Switcher
+    document.querySelectorAll('.st-tab').forEach(t => {
+      t.onclick = () => { setRadioOpen(false); switchStation(t.dataset.station); };
+    });
+
+    // Helm controls
+    document.querySelectorAll('.gear-btn').forEach(b => {
+      b.onclick = () => {
+        if (!state || state.ended) return;
+        if (!state.swPower && Number(b.dataset.gear) !== 0) { toast('主推进供电已断开！请先去【舱壁机电】合闸', 'warn'); return; }
+        SFX.clunk(); state.gear = Number(b.dataset.gear); renderHud();
+      };
+    });
+    $('btnLeft').onclick = () => { if (!state || state.ended) return; SFX.rudder(); state.hdg = normAngle(state.hdg - 15); computeProximity(); renderAll(); };
+    $('btnRight').onclick = () => { if (!state || state.ended) return; SFX.rudder(); state.hdg = normAngle(state.hdg + 15); computeProximity(); renderAll(); };
+    $('btnPing').onclick = () => {
+      if (!state || state.ended || state.pingCooldown > 0) return;
+      SFX.sonarPing(); state.pingCooldown = 10;
+      state.stalker.alertness = clamp(state.stalker.alertness + 24, 0, 100);
+      const cN = Math.round(raycastWall(state.trench.grid, state.x, state.y, 0, 22));
+      const cE = Math.round(raycastWall(state.trench.grid, state.x, state.y, 90, 22));
+      const cS = Math.round(raycastWall(state.trench.grid, state.x, state.y, 180, 22));
+      const cW = Math.round(raycastWall(state.trench.grid, state.x, state.y, 270, 22));
+      const skD = Math.round(Math.hypot(state.stalker.x - state.x, state.stalker.y - state.y));
+      addSysLog(`主动声呐回波：北${cN}m 东${cE}m 南${cS}m 西${cW}m${skD < 28 ? `｜警告：检测到移动生物回波(约${skD}m)` : ''}`, skD < 28 ? 'bad' : 'good');
+      renderHud();
+    };
+
+    // Camera / Map
+    document.querySelectorAll('.sub-tab').forEach(t => { t.onclick = () => { SFX.clunk(); switchCamTab(t.dataset.camtab); }; });
+    $('btnShutter').onclick = takeSnapshot;
+    $('btnLocate').onclick = () => {
+      if (!state || state.difficulty === 'hardcore' || state.locateLeft <= 0) return;
+      SFX.clunk(); state.locateLeft--; state.locateFlashSec = 3.2;
+      switchCamTab('map'); renderMapCanvas(); renderHud();
+    };
+
+    // Engineering Bulkhead switches
+    $('swPower').onclick = () => { if (!state || state.ended) return; SFX.clunk(); state.swPower = !state.swPower; if (!state.swPower) state.gear = 0; renderHud(); };
+    $('swPump').onclick = () => {
+      if (!state || state.ended) return; SFX.clunk();
+      if (!state.swPump && state.cabinFire) {
+        state.hull = Math.max(0, state.hull - 8); SFX.crash(); triggerShake();
+        addSysLog('危险！舱内电气起火时强开抽水泵引发短路火花（船体 -8%）！', 'bad');
+        renderHud(); return;
+      }
+      state.swPump = !state.swPump; renderHud();
+    };
+    $('swVent').onclick = () => { if (!state || state.ended) return; SFX.clunk(); state.swVent = !state.swVent; renderHud(); };
+    $('swAuxO2').onclick = () => { if (!state || state.ended) return; SFX.clunk(); state.swAuxO2 = !state.swAuxO2; renderHud(); };
+    $('btnExtinguish').onclick = handleExtinguish;
+    $('btnPatch').onclick = handlePatchLeak;
+    $('btnAscent').onclick = () => {
+      if (!state || state.ended) return;
+      if (!state.ascentUnlocked) { toast('压载锁尚未解锁！拍齐双目标抵达撤离区后呼叫母船解锁', 'warn'); return; }
+      SFX.sonarPing();
+      finishDive(true, '你拉动了母船解锁的紧急上浮压载锁，铁壳潜艇抛载急速上浮，成功逃离 3800m 深渊！');
+    };
+
+    // Proactive Radio Drawer
+    $('radioBar').onclick = () => { SFX.clunk(); setRadioOpen(!state.radioOpen); };
+    $('btnCloseRadio').onclick = () => { SFX.clunk(); setRadioOpen(false); };
+    $('btnMic').onclick = () => Voice.toggle(s => sendRadio(s));
+    $('askForm').onsubmit = e => {
+      e.preventDefault();
+      const v = $('askInput').value; if (!v.trim()) return;
+      $('askInput').value = ''; sendRadio(v);
+    };
+
+    window.addEventListener('resize', renderAll);
+  }
+
+  MuseAdapter.updateFuelUi();
+  if (window.MusePluginHost && typeof window.MusePluginHost.on === 'function') {
+    window.MusePluginHost.on('contextChanged', () => MuseAdapter.updateFuelUi());
+  }
+  window.addEventListener('muse-plugin-host-ready', () => MuseAdapter.updateFuelUi());
+  refreshStartStats();
+  bindEvents();
+})();
+</script>
+</body>
+</html>

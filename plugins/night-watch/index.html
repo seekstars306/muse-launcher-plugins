@@ -1203,54 +1203,6 @@
   }
   .modal-body { padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
 
-  .lab-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 640px) { .lab-stage { grid-template-columns: 1fr; } }
-  .lab-box {
-    background: #0c1210;
-    border: 1px solid var(--border-dim);
-    border-radius: 10px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-  .lab-pic {
-    aspect-ratio: 192 / 224;
-    max-height: 270px;
-    width: 100%;
-    max-width: 235px;
-    margin: 0 auto;
-    border-radius: 7px;
-    overflow: hidden;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .lab-pic.id-bg { background: #b9bfa8; border: 2px solid #8a7f64; }
-  .lab-pic svg { width: 100%; height: 100%; display: block; }
-
-  .ctrl-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-  .pill-opt {
-    padding: 4px 8px;
-    border-radius: 6px;
-    border: 1px solid var(--border-dim);
-    background: #17201c;
-    color: var(--text-muted);
-    font-size: 11.5px;
-    cursor: pointer;
-  }
-  .pill-opt.active { border-color: var(--crt-green); color: var(--crt-green); background: rgba(105, 240, 174, 0.14); }
-  .pill-opt.anom.active { border-color: var(--danger); color: #ffa09f; background: rgba(235, 77, 75, 0.16); }
-
-  .gallery-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  @media (max-width: 620px) { .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .g-card { background: #0c110f; border: 1px solid var(--border-dim); border-radius: 8px; overflow: hidden; cursor: pointer; }
-  .g-card:hover { border-color: var(--crt-dim); }
-  .g-card .gp { aspect-ratio: 240 / 296; background: radial-gradient(ellipse at 50% 24%, #223029 0%, #090e0c 100%); overflow: hidden; }
-  .g-card .gp svg { width: 100%; height: 100%; display: block; }
-  .g-card .gc { padding: 4px 6px; font-size: 10.5px; font-family: var(--mono); color: var(--text-muted); display: flex; justify-content: space-between; }
-
   .toast {
     position: fixed;
     left: 50%;
@@ -1320,15 +1272,11 @@
     </div>
 
     <div class="hud-right">
-      <button class="hw-btn accent" id="btnOpenLab">
-        <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M8.5 14h7"/></svg>
-        <span class="btn-lbl">立绘实验室</span>
-      </button>
       <button class="hw-btn" id="btnSfx" title="音效开关">
         <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
         <span class="btn-lbl">音效</span>
       </button>
-      <button class="hw-btn" id="btnNewNight" title="重开一夜">
+      <button class="hw-btn" id="btnNewNight" title="重开本夜">
         <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
         <span class="btn-lbl">重开</span>
       </button>
@@ -1480,68 +1428,6 @@
     </div>
     <div id="drawerSubHeader"></div>
     <div class="drawer-body" id="drawerBody"></div>
-  </div>
-</div>
-
-<!-- MODAL: PORTRAIT LAB -->
-<div class="modal-backdrop" id="labModal">
-  <div class="modal">
-    <div class="modal-hd">
-      <strong style="font-size:14px;">程序化立绘实验室 <span class="led-readout" id="labBytes" style="height:22px;margin-left:6px;">0.35 KB</span></strong>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="hw-btn accent" id="btnLabRand">随机新脸</button>
-        <button class="hw-btn" id="btnLabGrid">8人对比</button>
-        <button class="hw-btn" id="btnCloseLab">关闭 ✕</button>
-      </div>
-    </div>
-    <div class="modal-body">
-      <div id="labSingle">
-        <div class="lab-stage">
-          <div class="lab-box">
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
-              <span>档案证件照</span>
-              <span id="labSeed" style="font-family:var(--mono);color:var(--text-muted)">#0000</span>
-            </div>
-            <div class="lab-pic id-bg" id="labIdSlot"></div>
-            <div id="labTraits" style="font-size:11.5px;color:var(--text-muted);"></div>
-          </div>
-          <div class="lab-box">
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
-              <span>门外监控实时画面</span>
-              <span id="labAnomTag" style="font-family:var(--mono);color:var(--crt-green)">正常人类</span>
-            </div>
-            <div class="crt-screen" id="labScreen" style="aspect-ratio:192/224;max-height:270px;width:100%;max-width:235px;margin:0 auto;border-radius:7px;border:1px solid #2b3833;">
-              <div class="cam-backdrop"></div>
-              <div class="visitor-layer" id="labCctvSlot" style="height:100%;cursor:default;"></div>
-              <div class="crt-scanlines"></div>
-              <div class="crt-optics"></div>
-            </div>
-            <div id="labHint" style="font-size:11.5px;color:var(--amber);"></div>
-          </div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:8px;background:#0e1512;border:1px solid var(--border-dim);margin-top:8px;">
-          <div class="ctrl-row" id="labAnomBtns"></div>
-          <div class="ctrl-row" id="labEmoBtns"></div>
-          <div class="ctrl-row">
-            <span style="font-size:11px;font-family:var(--mono);color:var(--text-muted)">动态:</span>
-            <button class="pill-opt" id="btnLabTalk">说话嘴动</button>
-            <button class="pill-opt active" id="btnLabRain">淋湿: 湿透</button>
-            <button class="pill-opt" id="btnLabGlitch">故障脉冲</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="labGridView" style="display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:12px;color:var(--text-muted);">点击任意立绘可切回单人破绽比对</span>
-          <div style="display:flex;gap:6px;">
-            <button class="hw-btn accent" id="btnGridReroll">再换8张</button>
-            <button class="hw-btn" id="btnGridBack">返回对比</button>
-          </div>
-        </div>
-        <div class="gallery-grid" id="labGallery"></div>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -2908,7 +2794,7 @@
           ch.textContent = `CH-03 · Muse (${acc}${stateStr})`;
           ch.style.color = ctx.accountLoggedIn ? 'var(--crt-green)' : 'var(--amber)';
         } else {
-          ch.textContent = 'CH-03 · 离线演示';
+          ch.textContent = 'CH-03 · 离线值守';
           ch.style.color = 'var(--text-muted)';
         }
       } else {
@@ -3061,9 +2947,9 @@ ${antiSyc}${patienceHint ? '\n' + patienceHint : ''}
           if (waitHintTimer) clearTimeout(waitHintTimer);
           const code = (err && err.code) || '';
           if (code === 'NOT_LOGGED_IN') {
-            toast('所选燃料账号尚未登录 muse.ai，请点顶部「原对话」登录后再试（本次已回退离线演示）', 'warn');
+            toast('当前燃料账号尚未登录 muse.ai，请点顶部「原对话」登录后再试', 'warn');
           } else if (code !== 'DEMO_MODE' && code !== 'CANCELLED') {
-            toast(`Muse 桥接暂未响应(${code || 'ERR'})，已自动切回离线演示；可点顶部燃料查看诊断`, 'warn');
+            toast('门外对讲信号暂时中断，已切回本地应答；可稍后重试或切换燃料账号', 'warn');
           }
         }
       }
@@ -4140,91 +4026,7 @@ ${antiSyc}${patienceHint ? '\n' + patienceHint : ''}
     requestAnimationFrame(drawRain);
   }
 
-  /* ================= 10. PORTRAIT LAB ================= */
-  const lab = { dna: generateRandomDNA(8842), anomaly: 'none', emotion: 'calm', talking: false, wetLevel: 'soaked' };
-  const WET_ORDER = ['soaked', 'damp', 'dry'];
-  const WET_LABELS = { soaked: '淋湿: 湿透', damp: '淋湿: 微湿(撑伞)', dry: '淋湿: 干爽(破绽)' };
-
-  function initLab() {
-    $('labAnomBtns').innerHTML = '<span style="font-size:11px;font-family:var(--mono);color:var(--text-muted)">破绽:</span>' +
-      ANOMALIES.map(a => `<button class="pill-opt ${a.id === 'none' ? 'active' : 'anom'}" data-la="${a.id}">${a.name}</button>`).join('');
-    const emos = [['calm', '平静'], ['nervous', '紧张'], ['pleading', '哀求'], ['angry', '愠怒'], ['eerie', '诡异']];
-    $('labEmoBtns').innerHTML = '<span style="font-size:11px;font-family:var(--mono);color:var(--text-muted)">情绪:</span>' +
-      emos.map(([id, n]) => `<button class="pill-opt ${id === 'calm' ? 'active' : ''}" data-le="${id}">${n}</button>`).join('');
-
-    $('labAnomBtns').onclick = e => {
-      const b = e.target.closest('[data-la]'); if (!b) return;
-      SFX.click(); lab.anomaly = b.dataset.la;
-      document.querySelectorAll('[data-la]').forEach(x => x.classList.toggle('active', x === b));
-      if (lab.anomaly !== 'none') triggerGlitch($('labScreen'));
-      renderLab();
-    };
-    $('labEmoBtns').onclick = e => {
-      const b = e.target.closest('[data-le]'); if (!b) return;
-      SFX.click(); lab.emotion = b.dataset.le;
-      document.querySelectorAll('[data-le]').forEach(x => x.classList.toggle('active', x === b));
-      renderLab();
-    };
-    $('btnLabTalk').onclick = () => { lab.talking = !lab.talking; $('btnLabTalk').classList.toggle('active', lab.talking); renderLab(); };
-    $('btnLabRain').onclick = () => {
-      SFX.click();
-      const nextIdx = (WET_ORDER.indexOf(lab.wetLevel) + 1) % WET_ORDER.length;
-      lab.wetLevel = WET_ORDER[nextIdx];
-      $('btnLabRain').textContent = WET_LABELS[lab.wetLevel];
-      $('btnLabRain').classList.toggle('active', lab.wetLevel !== 'dry');
-      renderLab();
-    };
-    $('btnLabGlitch').onclick = () => triggerGlitch($('labScreen'));
-    $('btnLabRand').onclick = () => { SFX.click(); switchLabTab('single'); lab.dna = generateRandomDNA(Math.floor(Math.random() * 999999)); renderLab(); };
-    $('btnLabGrid').onclick = () => { SFX.click(); switchLabTab('grid'); renderLabGrid(); };
-    $('btnGridReroll').onclick = () => { SFX.click(); renderLabGrid(); };
-    $('btnGridBack').onclick = () => switchLabTab('single');
-  }
-
-  function switchLabTab(tab) {
-    $('labSingle').style.display = tab === 'single' ? 'block' : 'none';
-    $('labGridView').style.display = tab === 'grid' ? 'block' : 'none';
-  }
-
-  function renderLabGrid() {
-    const arr = Array.from({ length: 8 }, (_, i) => ({
-      dna: generateRandomDNA(Math.floor(Math.random() * 999999)),
-      anom: i === 2 ? 'no_catchlight' : (i === 5 ? 'uncanny_smile' : 'none')
-    }));
-    $('labGallery').innerHTML = arr.map((it, idx) => `
-      <div class="g-card" data-gi="${idx}">
-        <div class="gp">${renderPortraitSVG(it.dna, { mode: 'cctv', anomaly: it.anom, isRaining: true })}</div>
-        <div class="gc"><span>#${it.dna.seed}</span><span style="color:${it.anom === 'none' ? 'var(--crt-green)' : 'var(--danger)'}">${it.anom === 'none' ? '真人' : '伪人'}</span></div>
-      </div>
-    `).join('');
-    $('labGallery').querySelectorAll('[data-gi]').forEach((el, i) => {
-      el.onclick = () => {
-        lab.dna = arr[i].dna; lab.anomaly = arr[i].anom;
-        document.querySelectorAll('[data-la]').forEach(x => x.classList.toggle('active', x.dataset.la === lab.anomaly));
-        switchLabTab('single');
-        renderLab();
-      };
-    });
-  }
-
-  function renderLab() {
-    const d = { ...lab.dna };
-    if (lab.anomaly === 'mirror_mole' && d.mole === 'none') d.mole = 'left_cheek';
-    if (lab.anomaly === 'missing_scar' && d.scar === 'none') d.scar = 'left_brow';
-    if (lab.anomaly === 'wrong_glasses' && d.glasses === 'none') d.glasses = 'round_wire';
-    $('labIdSlot').innerHTML = renderPortraitSVG(d, { mode: 'id_photo' });
-    $('labCctvSlot').innerHTML = renderPortraitSVG(d, { mode: 'cctv', anomaly: lab.anomaly, emotion: lab.emotion, talking: lab.talking, isRaining: true, wetLevel: lab.wetLevel });
-    const bytes = new Blob([JSON.stringify(d)]).size;
-    $('labBytes').textContent = `DNA ${bytes}B · 0图`;
-    $('labSeed').textContent = `#${d.seed}`;
-    $('labTraits').textContent = describeTraits(d);
-    const info = ANOMALIES.find(a => a.id === lab.anomaly) || ANOMALIES[0];
-    $('labAnomTag').textContent = info.name;
-    $('labAnomTag').style.color = lab.anomaly === 'none' ? 'var(--crt-green)' : 'var(--danger)';
-    $('labHint').textContent = info.hint;
-  }
-
-  /* ================= 11. EVENT BINDINGS ================= */
+  /* ================= 10. EVENT BINDINGS ================= */
   function bindEvents() {
     // Unlock ambient midnight rain & guard-booth room tone on first user gesture
     const unlockAmbience = () => { if (SFX.enabled) SFX.ensure(); };
@@ -4277,21 +4079,11 @@ ${antiSyc}${patienceHint ? '\n' + patienceHint : ''}
       if (lbl) lbl.textContent = nextOn ? '音效' : '静音';
       if (nextOn) SFX.click();
     };
-    $('btnNewNight').onclick = () => { SFX.click(); VoiceEngine.stop(); buildNight(state.night + 1); };
-    $('btnOpenLab').onclick = () => {
-      SFX.click();
-      const v = curV();
-      if (v) lab.dna = { ...v.resident.dna };
-      switchLabTab('single');
-      renderLab();
-      $('labModal').classList.add('open');
-    };
-    $('btnCloseLab').onclick = () => $('labModal').classList.remove('open');
-    $('labModal').onclick = e => { if (e.target === $('labModal')) $('labModal').classList.remove('open'); };
+    $('btnNewNight').onclick = () => { SFX.click(); VoiceEngine.stop(); buildNight(state.night); };
     $('btnCloseReport').onclick = () => $('reportModal').classList.remove('open');
 
     window.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { closeDrawer(); $('labModal').classList.remove('open'); }
+      if (e.key === 'Escape') { closeDrawer(); }
       if (state.activeDrawer === 'binder') {
         if (e.key === 'ArrowLeft') { SFX.pageFlip(); state.binderPage = (state.binderPage - 1 + state.residents.length) % state.residents.length; renderBinderDrawer(); }
         if (e.key === 'ArrowRight') { SFX.pageFlip(); state.binderPage = (state.binderPage + 1) % state.residents.length; renderBinderDrawer(); }
@@ -4307,7 +4099,6 @@ ${antiSyc}${patienceHint ? '\n' + patienceHint : ''}
   window.addEventListener('muse-plugin-host-ready', () => {
     MuseFuelAdapter.updateFuelBanner();
   });
-  initLab();
   bindEvents();
   startCanvasLoops();
   buildNight(1);

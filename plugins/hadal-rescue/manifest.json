@@ -1,0 +1,17 @@
+{
+  "id": "hadal-rescue",
+  "name": "海沟 3800 · 铁肺盲航",
+  "nameEn": "Hadal 3800 · Iron Helm",
+  "version": "0.3.0",
+  "bridgeVersion": 1,
+  "platform": "mobile",
+  "entry": "index.html",
+  "author": "seekstars306",
+  "description": "纯正《Iron Lung》式7分钟深海盲航×Muse AI 领航求生：驾驶舵台/船尾相机与无标纸图/舱壁机电箱三工位割裂切换、真实惯性推杆、会被噪音吸引的游荡深海未知实体，以及由 Muse 母船动态下发坐标、指导多步排障与解锁上浮的强耦合体验。",
+  "descriptionEn": "Authentic Iron Lung-style 7-minute blind deep-sea piloting fused with proactive Muse AI mother-ship control: 3 cramped stations (Helm, Rear Camera & Unmarked Chart, Engineering Bulkhead), momentum throttle, noise-attracted stalking entity, AI-dispatched coordinates, multi-step repairs, and ascent unlock.",
+  "permissions": [
+    "muse.fuel",
+    "storage",
+    "stt"
+  ]
+}

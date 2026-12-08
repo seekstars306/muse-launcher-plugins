@@ -27,8 +27,9 @@ REPO_SLUG = "seekstars306/muse-launcher-plugins"
 DEFAULT_BRANCH = "main"
 RAW_BASE = f"https://raw.githubusercontent.com/{REPO_SLUG}/{DEFAULT_BRANCH}/dist"
 
-VALID_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,39}$")
+VALID_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,31}$")
 ALLOWED_PERMS = {"muse.fuel", "storage", "tts", "stt"}
+ALLOWED_PLATFORMS = {"mobile", "desktop", "multi"}
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
 
@@ -61,6 +62,11 @@ def validate_manifest(plugin_dir: Path) -> dict:
     perms = data.get("permissions", [])
     if not isinstance(perms, list) or any(p not in ALLOWED_PERMS for p in perms):
         raise ValueError(f"Invalid permissions {perms} in {mf_path}")
+
+    platform = str(data.get("platform", "multi")).strip().lower()
+    if platform not in ALLOWED_PLATFORMS:
+        raise ValueError(f"Invalid platform '{platform}' in {mf_path}; expected one of {sorted(ALLOWED_PLATFORMS)}")
+    data["platform"] = platform
 
     # Optional inline JS syntax check if node is installed
     if entry_file.suffix.lower() in {".html", ".htm"}:
@@ -131,6 +137,7 @@ def main() -> int:
             "nameEn": mf.get("nameEn", mf["name"]),
             "version": mf["version"],
             "bridgeVersion": int(mf.get("bridgeVersion", 1)),
+            "platform": mf["platform"],
             "author": mf.get("author", ""),
             "description": mf.get("description", ""),
             "descriptionEn": mf.get("descriptionEn", mf.get("description", "")),

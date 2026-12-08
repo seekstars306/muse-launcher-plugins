@@ -1,60 +1,48 @@
-# Muse Launcher Plugins
+# Muse Launcher Plugins Registry
 
-[Muse Launcher](https://github.com/seekstars306/muse-launcher) 的独立官方扩展插件仓库。  
-主程序保持极致轻量（不包含任何内置游戏或扩展资源），所有扩展插件均通过本仓库按需在线下载或离线 `.zip` 导入，并支持 Android / 后续桌面端共用同一套 `MusePluginHost`（`bridgeVersion: 1`）协议。
+[Muse Launcher](https://github.com/seekstars306/muse-launcher) 官方扩展插件商店索引仓库（**纯目录 Registry + 审核发版模式**）。
 
-## 在线插件目录地址
+主程序保持极致轻量（不包含任何内置游戏或扩展资源），本仓库也**不存放任何插件源码或 `.zip` 安装包**——每个插件都在各自独立的 GitHub 仓库开发并通过 GitHub Releases 发版，开发者之间**完全零同步、零冲突**；本仓库仅维护一插件一文件的 `registry/<id>.json`，经自动化校验与维护者审核合并后自动生成客户端消费的 `index.json`。
 
-Muse Launcher 默认内置以下在线目录清单（打开 App 抽屉 → **扩展插件** → **在线插件库** 即可一键安装与更新）：
+## 客户端在线目录地址
+
+Muse Launcher 默认内置以下清单地址（打开 App 抽屉 → **扩展插件** → **在线插件库** 即可一键安装与更新）：
 
 ```text
 https://raw.githubusercontent.com/seekstars306/muse-launcher-plugins/main/index.json
 ```
 
-## 已收录插件
+## 已上架插件
 
-| ID | 名称 | 平台 | 版本 | 简介 |
-| --- | --- | --- | --- | --- |
-| `hadal-rescue` | 海沟 3800 · 铁肺盲航 | `mobile`（手机适配） | `0.3.0` | 纯正《Iron Lung》式 7 分钟深海盲航 × Muse AI 领航求生：驾驶舵台 / 船尾相机与无标纸图 / 舱壁机电箱三工位割裂切换、惯性推杆、游荡深海未知实体，以及由 Muse 主动下发坐标、指导多步排障与解锁上浮。 |
-| `night-watch` | 深夜门禁 · 3号值班室 | `multi`（多平台） | `1.0.0` | 硬核雨夜保安室伪人甄别游戏：程序化全楼随机住户、微瑕文书核验、动态暴雨与三档淋湿、对话触发实物出示、内线座机与延迟揭晓，由你的 Muse 账号实时驱动角色盘问。 |
+| ID | 名称 | 平台 | 版本 | 独立仓库 | 简介 |
+| --- | --- | --- | --- | --- | --- |
+| `hadal-rescue` | 海沟 3800 · 铁肺盲航 | `mobile` | `0.3.4` | [muse-plugin-hadal-rescue](https://github.com/seekstars306/muse-plugin-hadal-rescue) | 《Iron Lung》式 7 分钟深海盲航 × Muse AI 领航求生。 |
+| `night-watch` | 深夜门禁 · 3号值班室 | `multi` | `1.0.0` | [muse-plugin-night-watch](https://github.com/seekstars306/muse-plugin-night-watch) | 硬核雨夜值班室伪人甄别游戏：随机住户、微瑕文书、动态暴雨、镜头出示实物与延迟揭晓。 |
 
-## 目录结构
+## 仓库结构
 
 ```text
 muse-launcher-plugins/
-├── index.json                  # 客户端拉取的在线商店清单（含 downloadUrl 与 sha256）
-├── plugins/
-│   └── <plugin-id>/            # 单个插件源码目录
-│       ├── manifest.json       # 插件元信息与权限声明
-│       └── index.html          # 插件入口（纯离线自包含 Web 应用）
-├── dist/
-│   ├── <id>-v<ver>.zip         # 确定性构建的插件安装包
-│   └── <id>-v<ver>.zip.sha256  # SHA-256 校验文件
-└── scripts/
-    └── build_catalog.py        # 校验 manifest/JS 语法、打包 zip、刷新 index.json
+├── registry/
+│   ├── hadal-rescue.json       # 一插件一文件：仅指向该插件仓库的不可变 GitHub Release
+│   └── night-watch.json        # 多人同时提 PR 互不冲突
+├── index.json                  # 禁止手改！PR 审核合并后由 GitHub Actions 自动聚合生成
+├── scripts/
+│   └── verify_registry.py      # 远程下载 Release zip，强校验 SHA-256、路径安全、manifest 一致性与 JS 语法
+└── .github/
+    ├── PULL_REQUEST_TEMPLATE.md
+    └── workflows/
+        ├── verify-pr.yml       # PR 自动审核：禁止改 index.json + 远程拉包强校验 + 输出审计表
+        └── publish-index.yml   # 合并进 main 后自动重新校验并提交最新的 index.json
 ```
 
-## 本地打包与发布流程
+## 第三方开发者上架 / 发版流程（审核发版模式）
 
-修改或新增 `plugins/<plugin-id>/` 下的源码后，执行：
-
-```bash
-python3 scripts/build_catalog.py
-```
-
-脚本会自动完成：
-1. 校验每个插件的 `manifest.json`（ID 规则、安全入口路径、权限白名单）与内联 JS 语法；
-2. 生成确定性打包的 `dist/<id>-v<version>.zip` 与 `.sha256` 文件；
-3. 自动重写根目录的 `index.json`（含精确 `sizeBytes` 与 `sha256`）。
-
-提交并推送到 `main` 分支后，客户端即可直接拉取并一键在线更新。
-
-## Bridge v1 宿主接口简明规范
-
-插件运行在主程序隔离沙箱 WebView（`https://plugin-<id>.muse.local/`）中，禁止直接访问外网，按 `manifest.json` 声明的权限通过 `window.MusePluginHost` 与宿主交互：
-
-- `MusePluginHost.getContext()`：同步获取当前燃料模式（`live` / `demo`）、账号名与登录状态；
-- `MusePluginHost.sendTurn(prompt, { newChat, stopMarker, onChunk })`（需 `muse.fuel` 权限）：调用用户选定的 Muse 账号完成一轮对话并流式回传文本；
-- `MusePluginHost.storage.get(key) / set(key, val) / remove(key) / clear()`（需 `storage` 权限）：独立持久化存档；
-- `MusePluginHost.stt.isAvailable() / start(callbacks) / stop()`（需 `stt` 权限）：原生语音听写输入；
-- `MusePluginHost.tts.*`（需 `tts` 权限）：标准系统语音播报接口。
+1. **创建你的独立插件仓库**  
+   直接点击官方模板仓库 [**seekstars306/muse-plugin-template**](https://github.com/seekstars306/muse-plugin-template) 的 **Use this template** 创建自己的独立仓库（自带本地浏览器模拟器 `dev-harness.html` 与自动发版 Workflow），完全无需拉取其他插件代码。
+2. **在自己的仓库打 Tag 发版**  
+   修改 `manifest.json` 版本号并推送同版本标签（如 `git tag v1.0.0 && git push origin v1.0.0`），模板自带的 Action 会自动构建确定性 `.zip`、发布 GitHub Release，并在 Release 说明中直接输出对应的 `registry/<id>.json` 内容。
+3. **向本仓库提交审核 PR**  
+   Fork 本仓库，**仅新增或更新 `registry/<你的插件id>.json`**（不要改动 `index.json`）并提交 PR：
+   - `verify-pr.yml` 会自动从你的 GitHub Release 下载 `.zip`，校验 `downloadUrl` 归属、`sizeBytes`、`SHA-256`、Zip 路径安全、`manifest.json` 逐字段一致性、权限白名单及内联 JS 语法，并在 Action Summary 生成审核清单；
+   - 维护者审核通过并点击 **Merge** 后，`publish-index.yml` 会自动聚合生成最新的 `index.json`，全球客户端即刻可一键在线安装/更新。

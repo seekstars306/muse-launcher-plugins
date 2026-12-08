@@ -5,15 +5,16 @@
       "id": "hadal-rescue",
       "name": "海沟 3800 · 铁肺盲航",
       "nameEn": "Hadal 3800 · Iron Helm",
-      "version": "0.3.0",
+      "version": "0.3.4",
       "bridgeVersion": 1,
       "platform": "mobile",
       "author": "seekstars306",
+      "repo": "seekstars306/muse-plugin-hadal-rescue",
       "description": "纯正《Iron Lung》式7分钟深海盲航×Muse AI 领航求生：驾驶舵台/船尾相机与无标纸图/舱壁机电箱三工位割裂切换、真实惯性推杆、会被噪音吸引的游荡深海未知实体，以及由 Muse 母船动态下发坐标、指导多步排障与解锁上浮的强耦合体验。",
       "descriptionEn": "Authentic Iron Lung-style 7-minute blind deep-sea piloting fused with proactive Muse AI mother-ship control: 3 cramped stations (Helm, Rear Camera & Unmarked Chart, Engineering Bulkhead), momentum throttle, noise-attracted stalking entity, AI-dispatched coordinates, multi-step repairs, and ascent unlock.",
-      "downloadUrl": "https://raw.githubusercontent.com/seekstars306/muse-launcher-plugins/main/dist/hadal-rescue-v0.3.0.zip",
-      "sha256": "a4161b0009347ccaf3b3b0830b4a9eafbae4392d549ddaab13e125b65555f493",
-      "sizeBytes": 31019
+      "downloadUrl": "https://github.com/seekstars306/muse-plugin-hadal-rescue/releases/download/v0.3.4/hadal-rescue-v0.3.4.zip",
+      "sha256": "735231d6325218a8511a6564349030ba9a91b02e86b43a927d008ba0c2ed4a19",
+      "sizeBytes": 33468
     },
     {
       "id": "night-watch",
@@ -23,9 +24,10 @@
       "bridgeVersion": 1,
       "platform": "multi",
       "author": "seekstars306",
+      "repo": "seekstars306/muse-plugin-night-watch",
       "description": "硬核雨夜值班室伪人甄别游戏：每夜全楼随机住户与文书核验、动态暴雨与三档淋湿、镜头实物出示、内线电话与延迟揭晓，由你的 Muse 账号实时驱动盘问。",
       "descriptionEn": "Hardcore rainy-night CCTV doppelganger inspection game with procedural nightly rosters, paperwork checks, dynamic storm & 3-tier wetness, physical item inspection, room intercom phone, delayed dawn reveal, and live Muse AI interrogation.",
-      "downloadUrl": "https://raw.githubusercontent.com/seekstars306/muse-launcher-plugins/main/dist/night-watch-v1.0.0.zip",
+      "downloadUrl": "https://github.com/seekstars306/muse-plugin-night-watch/releases/download/v1.0.0/night-watch-v1.0.0.zip",
       "sha256": "f6e1441194117a4a31ea0a9b34444e00b30c1aa9953ec02485f4183ee27c4bee",
       "sizeBytes": 57971
     }

@@ -1,0 +1,55 @@
+name: Verify Registry PR
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Audit PR isolation & verify changed registry entries
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          CHANGED=$(git diff --name-only "${BASE_SHA}" "${HEAD_SHA}")
+          echo "Changed files:"
+          echo "${CHANGED}"
+
+          if echo "${CHANGED}" | grep -qx "index.json"; then
+            echo "::error::Do not edit index.json directly in a PR. Only add/update registry/<plugin-id>.json; index.json is automatically rebuilt on merge."
+            exit 1
+          fi
+
+          REG_FILES=$(echo "${CHANGED}" | grep -E '^registry/[^/]+\.json$' || true)
+          if [ -n "${REG_FILES}" ]; then
+            # Filter out deleted files
+            EXISTING_FILES=""
+            for f in ${REG_FILES}; do
+              if [ -f "${f}" ]; then
+                EXISTING_FILES="${EXISTING_FILES} ${f}"
+              fi
+            done
+            if [ -n "${EXISTING_FILES}" ]; then
+              python3 scripts/verify_registry.py --verify-remote --files ${EXISTING_FILES} --summary-md "${GITHUB_STEP_SUMMARY}"
+            else
+              python3 scripts/verify_registry.py
+            fi
+          else
+            python3 scripts/verify_registry.py --check-index
+          fi

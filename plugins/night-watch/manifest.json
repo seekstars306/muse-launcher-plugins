@@ -1,0 +1,16 @@
+{
+  "id": "night-watch",
+  "name": "深夜门禁 · 3号值班室",
+  "nameEn": "Night Watch · Booth 03",
+  "version": "0.2.0",
+  "bridgeVersion": 1,
+  "entry": "index.html",
+  "author": "seekstars306",
+  "description": "硬核雨夜值班室伪人甄别游戏：每夜全楼随机住户与文书核验、动态暴雨与三档淋湿、镜头实物出示、内线电话与延迟揭晓，由你的 Muse 账号实时驱动盘问。",
+  "descriptionEn": "Hardcore rainy-night CCTV doppelganger inspection game with procedural nightly rosters, paperwork checks, dynamic storm & 3-tier wetness, physical item inspection, room intercom phone, delayed dawn reveal, and live Muse AI interrogation.",
+  "permissions": [
+    "muse.fuel",
+    "storage",
+    "stt"
+  ]
+}

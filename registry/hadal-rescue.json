@@ -1,7 +1,7 @@
 {
   "id": "hadal-rescue",
   "repo": "seekstars306/muse-plugin-hadal-rescue",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "name": "海沟 3800 · 铁肺盲航",
   "nameEn": "Hadal 3800 · Iron Helm",
   "bridgeVersion": 1,
@@ -9,7 +9,8 @@
   "author": "seekstars306",
   "description": "纯正《Iron Lung》式7分钟深海盲航×Muse AI 领航求生：驾驶舵台/船尾相机与无标纸图/舱壁机电箱三工位割裂切换、真实惯性推杆、会被噪音吸引的游荡深海未知实体，以及由 Muse 母船动态下发坐标、指导多步排障与解锁上浮的强耦合体验。",
   "descriptionEn": "Authentic Iron Lung-style 7-minute blind deep-sea piloting fused with proactive Muse AI mother-ship control: 3 cramped stations (Helm, Rear Camera & Unmarked Chart, Engineering Bulkhead), momentum throttle, noise-attracted stalking entity, AI-dispatched coordinates, multi-step repairs, and ascent unlock.",
-  "downloadUrl": "https://github.com/seekstars306/muse-plugin-hadal-rescue/releases/download/v0.3.4/hadal-rescue-v0.3.4.zip",
-  "sha256": "735231d6325218a8511a6564349030ba9a91b02e86b43a927d008ba0c2ed4a19",
-  "sizeBytes": 33468
+  "downloadUrl": "https://github.com/seekstars306/muse-plugin-hadal-rescue/releases/download/v0.3.5/hadal-rescue-v0.3.5.zip",
+  "sha256": "b67773fb2b1e4e9e4375de75a16ec0393eea5a78ba1139d9df7a8760d95f67ce",
+  "sizeBytes": 92710,
+  "thumbnailUrl": "https://github.com/seekstars306/muse-plugin-hadal-rescue/releases/download/v0.3.5/hadal-rescue-v0.3.5-thumb.png"
 }

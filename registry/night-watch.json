@@ -1,7 +1,7 @@
 {
   "id": "night-watch",
   "repo": "seekstars306/muse-plugin-night-watch",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "深夜门禁 · 3号值班室",
   "nameEn": "Night Watch · Booth 03",
   "bridgeVersion": 1,
@@ -9,7 +9,8 @@
   "author": "seekstars306",
   "description": "硬核雨夜值班室伪人甄别游戏：每夜全楼随机住户与文书核验、动态暴雨与三档淋湿、镜头实物出示、内线电话与延迟揭晓，由你的 Muse 账号实时驱动盘问。",
   "descriptionEn": "Hardcore rainy-night CCTV doppelganger inspection game with procedural nightly rosters, paperwork checks, dynamic storm & 3-tier wetness, physical item inspection, room intercom phone, delayed dawn reveal, and live Muse AI interrogation.",
-  "downloadUrl": "https://github.com/seekstars306/muse-plugin-night-watch/releases/download/v1.0.0/night-watch-v1.0.0.zip",
-  "sha256": "f6e1441194117a4a31ea0a9b34444e00b30c1aa9953ec02485f4183ee27c4bee",
-  "sizeBytes": 57971
+  "downloadUrl": "https://github.com/seekstars306/muse-plugin-night-watch/releases/download/v1.0.1/night-watch-v1.0.1.zip",
+  "sha256": "4e47ab9e4ef12fa7f7369165aca300483227f0d923bf6769a034b3ea3bcb99bc",
+  "sizeBytes": 296425,
+  "thumbnailUrl": "https://github.com/seekstars306/muse-plugin-night-watch/releases/download/v1.0.1/night-watch-v1.0.1-thumb.png"
 }

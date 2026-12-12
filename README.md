@@ -16,8 +16,8 @@ https://raw.githubusercontent.com/seekstars306/muse-launcher-plugins/main/index.
 
 | ID | 名称 | 平台 | 版本 | 独立仓库 | 简介 |
 | --- | --- | --- | --- | --- | --- |
-| `hadal-rescue` | 海沟 3800 · 铁肺盲航 | `mobile` | `0.3.4` | [muse-plugin-hadal-rescue](https://github.com/seekstars306/muse-plugin-hadal-rescue) | 《Iron Lung》式 7 分钟深海盲航 × Muse AI 领航求生。 |
-| `night-watch` | 深夜门禁 · 3号值班室 | `multi` | `1.0.0` | [muse-plugin-night-watch](https://github.com/seekstars306/muse-plugin-night-watch) | 硬核雨夜值班室伪人甄别游戏：随机住户、微瑕文书、动态暴雨、镜头出示实物与延迟揭晓。 |
+| `hadal-rescue` | 海沟 3800 · 铁肺盲航 | `mobile`（仅手机） | `0.3.5` | [muse-plugin-hadal-rescue](https://github.com/seekstars306/muse-plugin-hadal-rescue) | 《Iron Lung》式 7 分钟深海盲航 × Muse AI 领航求生。 |
+| `night-watch` | 深夜门禁 · 3号值班室 | `multi`（PC / 手机） | `1.0.1` | [muse-plugin-night-watch](https://github.com/seekstars306/muse-plugin-night-watch) | 硬核雨夜值班室伪人甄别游戏：随机住户、微瑕文书、动态暴雨、镜头出示实物与延迟揭晓。 |
 
 ## 仓库结构
 

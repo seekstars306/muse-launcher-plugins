@@ -46,3 +46,13 @@ muse-launcher-plugins/
    Fork 本仓库，**仅新增或更新 `registry/<你的插件id>.json`**（不要改动 `index.json`）并提交 PR：
    - `verify-pr.yml` 会自动从你的 GitHub Release 下载 `.zip`，校验 `downloadUrl` 归属、`sizeBytes`、`SHA-256`、Zip 路径安全、`manifest.json` 逐字段一致性、权限白名单及内联 JS 语法，并在 Action Summary 生成审核清单；
    - 维护者审核通过并点击 **Merge** 后，`publish-index.yml` 会自动聚合生成最新的 `index.json`，全球客户端即刻可一键在线安装/更新。
+
+## 🙏 致谢与相关链接
+
+特别感谢 **[LINUX DO](https://linux.do/)** 社区以及各位佬友在插件生态构想、测试与反馈中给予的大力支持！
+
+- [LINUX DO](https://linux.do/) — 交流、讨论与反馈社区
+- [Muse Launcher for Android](https://github.com/seekstars306/muse-launcher) — Android 版客户端
+- [Muse Launcher for Windows](https://github.com/seekstars306/muse-launcher-windows) — Windows 桌面版客户端
+- [Muse Launcher for iOS](https://github.com/seekstars306/muse-launcher-ios) — iOS / iPadOS 原生客户端
+- [Muse Launcher Plugin Template](https://github.com/seekstars306/muse-plugin-template) — 官方插件开发模板仓库

@@ -1,7 +1,7 @@
 {
   "id": "liars-tavern",
   "repo": "seekstars306/muse-plugin-liars-tavern",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "雾夜酒馆 · Q版3D轮盘",
   "nameEn": "Fog Tavern · Chibi 3D Roulette",
   "bridgeVersion": 1,
@@ -9,8 +9,8 @@
   "author": "seekstars306",
   "description": "第一人称 Q 版 3D 奇幻酒馆 × Muse 多账号纯文字快速通道博弈：直接从本机已登录的独立 Muse 账号中任选 1~3 位入桌（支持 2/3/4 人桌），每座独立旁聊零上帝视角、100% 各自实时发声，完整还原《骗子酒馆》20 张标准牌纯原版经典局/恶魔局、3D 掀牌与左轮轮盘对决。",
   "descriptionEn": "First-person Q-version 3D fantasy tavern powered by Muse Launcher's multi-account pure-text fast channel: seat 1-3 independent logged-in Muse accounts directly in isolated side-chats with zero god-view, 100% live AI banter, authentic 20-card Liar's Bar Classic & Devil's Deck rules, and 3D PBR revolver showdowns.",
-  "downloadUrl": "https://github.com/seekstars306/muse-plugin-liars-tavern/releases/download/v1.0.0/liars-tavern-v1.0.0.zip",
-  "sha256": "76e6c04f43426efa7d6a841d38e15a75dc1bee5e7f4d52cafa3df20aff49abdf",
-  "sizeBytes": 1810266,
-  "thumbnailUrl": "https://github.com/seekstars306/muse-plugin-liars-tavern/releases/download/v1.0.0/liars-tavern-v1.0.0-thumb.png"
+  "downloadUrl": "https://github.com/seekstars306/muse-plugin-liars-tavern/releases/download/v1.0.1/liars-tavern-v1.0.1.zip",
+  "sha256": "22694bf7b85e37ea7e814e947f644c1cee4de9c72777b5dc1d8956b1e8257364",
+  "sizeBytes": 1819615,
+  "thumbnailUrl": "https://github.com/seekstars306/muse-plugin-liars-tavern/releases/download/v1.0.1/liars-tavern-v1.0.1-thumb.png"
 }
